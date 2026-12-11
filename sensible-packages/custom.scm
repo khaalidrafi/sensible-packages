@@ -90,7 +90,10 @@
       ;; builder splices it as CODE and tries to apply the first string;
       ;; and no leading "--" is needed -- cargo-build-system's check
       ;; phase inserts one after our flags when none is present.
-      #:cargo-test-flags #~'("--skip" "terminal::animation_tests")))
+      ;; Style law: the keyword gets its own line before a compound
+      ;; value, exactly like every #:install-plan in this file.
+      #:cargo-test-flags
+      #~'("--skip" "terminal::animation_tests")))
     (synopsis "GPU-accelerated terminal emulator for Linux console (TTY)")
     (description
      "bcon is a GPU-accelerated terminal emulator that runs directly on the Linux console (TTY) without X11 or Wayland. It uses DRM/KMS and OpenGL ES for rendering, supports Sixel and Kitty graphics protocols, built-in split panes and tabs, and provides fcitx5 integration for Japanese input.")
