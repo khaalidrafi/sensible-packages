@@ -95,7 +95,8 @@
        ;; 3. No leading "--": the check phase inserts one after our flags
        ;;    when none is present.
        #:cargo-test-flags
-       '("--skip" "terminal::animation_tests")))
+       '("--skip"
+         "terminal::animation_tests")))
     (synopsis "GPU-accelerated terminal emulator for Linux console (TTY)")
     (description
      "bcon is a GPU-accelerated terminal emulator that runs directly on the Linux console (TTY) without X11 or Wayland. It uses DRM/KMS and OpenGL ES for rendering, supports Sixel and Kitty graphics protocols, built-in split panes and tabs, and provides fcitx5 integration for Japanese input.")
