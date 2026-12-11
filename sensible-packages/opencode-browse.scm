@@ -85,12 +85,15 @@
       ;; it stripped already.
       #:validate-runpath? #f
       #:strip-binaries? #f
-      ;; The npm tarball's `package/' prefix rides along under
-      ;; lib/opencode-browse (binary) and share/doc (MIT notice), the
-      ;; way devin-bin keeps the platform release's payload whole.
+      ;; copy-build-system's default unpack is gnu-build-system's: it
+      ;; extracts the tarball and then chdirs into the first
+      ;; subdirectory (the npm `package/' prefix), so the plan's paths
+      ;; are relative to package/.  The binary lands at
+      ;; lib/opencode-browse/browse (the devin-bin payload shape) and
+      ;; the MIT notice under share/doc.
       #:install-plan
-      #~'(("package/bin" "lib/opencode-browse")
-          ("package/LICENSE" "share/doc/opencode-browse"))
+      #~'(("bin" "lib/opencode-browse")
+          ("LICENSE" "share/doc/opencode-browse/LICENSE"))
       #:phases
       #~(begin
           (use-modules (srfi srfi-13)
@@ -187,7 +190,7 @@ logins and sessions, handing logins and 2FA prompts back to you, taking
 screenshots and recording tabs.  It can also talk to Firefox-family
 browsers via WebDriver BiDi (beta).  This package installs the
 upstream-published prebuilt Linux x86_64 binary from the
-@code{@opencode/browse-linux-x64} npm platform release; the npm wrapper
+@code{@@opencode/browse-linux-x64} npm platform release; the npm wrapper
 package's Node dispatcher is deliberately skipped.  The ELF interpreter
 is patched for the Guix store; the binary needs nothing beyond glibc.
 The command installs as @code{browse} (plus the @code{opencode-browser}

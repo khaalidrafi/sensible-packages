@@ -17,8 +17,17 @@ bin="$out/bin/qodercli"
 # the CLI through, distinct from the desktop app's `qoder-desktop'.
 [ -e "$out/bin/qoder" ] || { echo "missing $out/bin/qoder symlink" >&2; exit 1; }
 
+# The pinned version, from the module itself -- the same string the
+# package's (version ...) names, so a bump that forgets this gate fails
+# here rather than answering the stale pin.  The trivial builder has no
+# build-time version check of its own, which is exactly why this one
+# reads the module instead of a hardcoded string.
+pin=$(sed -n '/(name "qoder-cli-bin")/,+3p' sensible-packages/custom.scm |
+      sed -n 's/.*(version "\([0-9][0-9.]*\)").*/\1/p')
+[ -n "$pin" ] || { echo "could not read qoder-cli-bin's version pin" >&2; exit 1; }
+
 version="$("$bin" --version 2>&1 | tail -1)"
-[ "$version" = "1.1.86" ] ||
-  { echo "qodercli --version answered '$version', expected 1.1.86" >&2; exit 1; }
+[ "$version" = "$pin" ] ||
+  { echo "qodercli --version answered '$version', expected $pin" >&2; exit 1; }
 
 echo "qoder-cli-bin smoke test passed ($version)"

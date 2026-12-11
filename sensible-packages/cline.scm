@@ -125,7 +125,8 @@ exec ~a \"$@\"
     (description
      "Cline is an autonomous coding agent for the terminal: it can read and
 edit files, run commands, and use a browser.  This package installs the
-upstream-published prebuilt Linux x86_64 binary from the @code{@cline/cli-linux-x64}
+upstream-published prebuilt Linux x86_64 binary from the
+@code{@@cline/cli-linux-x64}
 npm package, with its ELF interpreter patched for the Guix store.  The name
 @code{cline-baseline} -- this channel's former from-source build for CPUs
 without AVX2 -- is a deprecated alias of this package, so either name installs

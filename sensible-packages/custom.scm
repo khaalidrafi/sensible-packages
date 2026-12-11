@@ -77,7 +77,13 @@
     (build-system cargo-build-system)
     (arguments
      (list
-      #:install-source? #f))
+      #:install-source? #f
+      ;; terminal::animation_tests spawn PTY children, and the Guix build
+      ;; container has no controlling terminal or /dev/pts for them: the
+      ;; eight tests of that module die with "Failed to start PTY child"
+      ;; there while passing on a real system.  Skipping exactly that
+      ;; module keeps the other 97 running in CI.
+      #:cargo-test-flags '("--" "--skip" "terminal::animation_tests")))
     (synopsis "GPU-accelerated terminal emulator for Linux console (TTY)")
     (description
      "bcon is a GPU-accelerated terminal emulator that runs directly on the Linux console (TTY) without X11 or Wayland. It uses DRM/KMS and OpenGL ES for rendering, supports Sixel and Kitty graphics protocols, built-in split panes and tabs, and provides fcitx5 integration for Japanese input.")
