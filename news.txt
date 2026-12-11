@@ -6,6 +6,25 @@
 
 (channel-news
  (version 0)
+ (entry (commit "0a77c35d549716aa205f32ee516eecce07a60a03")
+        (title (en "New module: google-tools (Antigravity, clasp, gcloud, gws, gcloud-mcp"))
+        (body (en "The new @code{sensible-packages google-tools} module provides the
+ five packages of the browserless audit-and-deployment workflow, so one
+ @code{guix shell google-antigravity} gives an agent the whole set:
+ @code{google-antigravity} (Google's @code{agy} CLI 1.5.29, a prebuilt
+ native binary whose wrapper puts the other four plus @code{curl},
+ @code{jq} and @code{python} on its PATH), @code{node-google-clasp}
+ (the Apps Script CLI 3.4.1, its 297-tarball npm closure vendored and
+ assembled offline the @code{dsh} way), @code{google-cloud-sdk}
+ (@code{gcloud}/@code{gsutil}/@code{bq} 595.0.0, the launchers exec'd
+ through Guix's Python), @code{node-google-workspace-cli} (@code{gws}
+ 0.22.5, Google Workspace's Rust CLI -- the npm dispatcher is skipped
+ -- which also runs a Workspace MCP server itself via @code{gws mcp}),
+ and @code{node-google-cloud-mcp} (Google Cloud's official MCP server
+ 0.5.3, its bundle's ajv externals hand-vendored, @code{gcloud} on its
+ PATH).  Install with @code{guix install google-antigravity
+ node-google-clasp google-cloud-sdk node-google-workspace-cli
+ node-google-cloud-mcp} after @code{guix pull}.")))
  (entry (commit "37efa87c4da6a066f587a51a7739576928f56ed9")
         (title (en "dsh refreshed to 0.2.2-rc.5"))
         (body (en "The @code{dsh} package now tracks 0.2.2-rc.5 of
