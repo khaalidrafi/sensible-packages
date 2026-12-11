@@ -61,7 +61,7 @@
     (uri (string-append
           "https://registry.npmjs.org/@cline/cli-linux-x64/-/cli-linux-x64-"
           %cline-bin-version ".tgz"))
-    (sha256 (base32 "00f2l55sxgd2n8v7nx0hlb4j5ibmmy01rp9b53fh00i6mh90j6fmp"))))
+    (sha256 (base32 "0f2l55sxgd2n8v7nx0hlb4j5ibmmy01rp9b53fh00i6mh90j6fmp"))))
 
 (define-public cline-bin
   (package

@@ -1452,7 +1452,7 @@ FHS emulation or bun runtime install needed.")
              "https://registry.npmjs.org/@sanohiro/casty/-/casty-" version
              ".tgz"))
        (sha256
-        (base32 "00h14zv7icr1cwq2rnjlfa93y2m9c2rrsfn58myjmvbg9q96dhysr"))))
+        (base32 "0h14zv7icr1cwq2rnjlfa93y2m9c2rrsfn58myjmvbg9q96dhysr"))))
     (build-system node-build-system)
     (arguments
      (list
