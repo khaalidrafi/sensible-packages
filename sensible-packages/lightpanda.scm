@@ -9,8 +9,8 @@
 ;;; and publishes, per release, a bare ELF and a .deb per architecture;
 ;;; the .deb is the artifact packaged here, the way zcode-bin repackages
 ;;; Z.ai's own .deb, because the .deb carries the stripped binary and the
-;;; bare ELF does not (1.0.1: a 73 MB stripped binary inside a 19 MB .deb
-;;; against a 75 MB unstripped ELF).
+;;; bare ELF does not (measured at 1.0.1: a 73 MB stripped binary
+;;; inside a 19 MB .deb against a 75 MB unstripped ELF).
 ;;;
 ;;; The binary is a single stripped ELF whose only NEEDED entries are
 ;;; glibc's: libc, libm and the loader.  patchelf rewrites the interpreter
@@ -35,7 +35,7 @@
 
 (define %lightpanda-version
   ;; The .deb's binary reports this with `lightpanda version'.
-  "1.0.1")
+  "1.0.7")
 
 (define %lightpanda-source
   (origin
@@ -43,7 +43,7 @@
     (uri (string-append
           "https://github.com/lightpanda-io/browser/releases/download/"
           %lightpanda-version "/lightpanda_" %lightpanda-version "_amd64.deb"))
-    (sha256 (base32 "1n2vfpfc7za93xlmq7k94zaf21b086namik18cg11yqcjmg30sn6"))))
+    (sha256 (base32 "094lswmssil1yb2yvj9bliy220vz7v51azdhsmk8w2y12lzdvff4"))))
 
 (define-public lightpanda-bin
   (package

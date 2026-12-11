@@ -236,7 +236,7 @@
 ")))
 
 (define %bun-version
-  "1.4.4")
+  "1.4.5")
 (define %bun-github
   "https://github.com/oven-sh/bun/releases/download/bun-v")
 
@@ -244,13 +244,13 @@
   (origin
     (method url-fetch)
     (uri (string-append %bun-github %bun-version "/bun-linux-x64.zip"))
-    (sha256 (base32 "0p1rrgy55nry189wdnrlfl3xib8pag2iavcs1yg1b00b5gxwp35z"))))
+    (sha256 (base32 "1sv66qnb056jih5002kfs3byzwklxi641wpraaaa95c9a8xrnmcl"))))
 
 (define bun-baseline-source
   (origin
     (method url-fetch)
     (uri (string-append %bun-github %bun-version "/bun-linux-x64-baseline.zip"))
-    (sha256 (base32 "0xnxxr39jvs84khiw9xrm22xjs73dfdaxssbi6wjwxwmb6snwi70"))))
+    (sha256 (base32 "0qy44jd4b5dmxhb3ix19vrzvcbmlpdnnkvxwawnz3zy2l4c3mcnw"))))
 
 (define-public bun-bin
   (package
@@ -569,7 +569,7 @@ deprecated alias of this one, so either name installs V2.")
   (deprecated-package "opencode-bin" opencode2-bin))
 
 (define %cursor-cli-version
-  "2026.10.01-e373342")
+  "2026.12.10-bbb5732")
 
 (define cursor-cli-source
   (origin
@@ -577,7 +577,7 @@ deprecated alias of this one, so either name installs V2.")
     (uri (string-append "https://downloads.cursor.com/lab/"
                         %cursor-cli-version
                         "/linux/x64/agent-cli-package.tar.gz"))
-    (sha256 (base32 "1s18mqck59bplrhy9av75f08js2sfx2lrgkh76chwlj4wv32d5x7"))))
+    (sha256 (base32 "1xadg6vvlrnpxbwglvzr067fy74cq2c9sww7y0p9vf0msh4ldk05"))))
 
 (define-public cursor-cli-bin
   (package
@@ -804,7 +804,7 @@ FHS emulation is needed.  Requires a GitHub account to authenticate.")
               "Proprietary GitHub/Microsoft license - unfree."))))
 
 (define %goose-version
-  "1.59.0")
+  "1.63.0")
 
 (define goose-source
   (origin
@@ -812,7 +812,7 @@ FHS emulation is needed.  Requires a GitHub account to authenticate.")
     (uri (string-append
           "https://github.com/aaif-goose/goose/releases/download/v"
           %goose-version "/goose-x86_64-unknown-linux-gnu.tar.gz"))
-    (sha256 (base32 "1wqyx38mi9xar0pmqkvycs4q7nlx5p7bxmvq1nk0c0n2wryncx57"))))
+    (sha256 (base32 "0bl4y3kwgc2a12wvwx6im37wf13x294in58zizzbkpmmxd43w6cd"))))
 
 (define-public goose-cli-bin
   (package
@@ -899,7 +899,7 @@ live under ~/.config/goose.")
 ;;; can find all shared libraries on a non-FHS Guix system.
 
 (define %terminal-browser-version
-  "0.15.3")
+  "0.19.0")
 
 (define %terminal-browser-source
   (origin
@@ -907,7 +907,7 @@ live under ~/.config/goose.")
     (uri (string-append
           "https://github.com/zenbu-labs/terminal-browser/releases/download/v"
           %terminal-browser-version "/terminal-browser-linux-x64.tar.gz"))
-    (sha256 (base32 "0hcma05gn2wqagn3s8zslvk5m23n1a1pyzzhdkv2knsfamdrjki4"))))
+    (sha256 (base32 "0yyss5r9fmxnf4lqng0pwf0sq5mk8y31wysaspqjvi85g4dnci4j"))))
 
 (define-public terminal-browser-bin
   (package
@@ -1095,7 +1095,7 @@ remote server while rendering locally.")
 ;;; FHS emulation, no patchelf.
 
 (define %pi-version
-  "1.5.2")
+  "1.9.1")
 
 (define %pi-source
   (origin
@@ -1103,7 +1103,7 @@ remote server while rendering locally.")
     (uri (string-append
           "https://github.com/earendil-works/pi/releases/download/v"
           %pi-version "/pi-linux-x64.tar.gz"))
-    (sha256 (base32 "1d8cyx77v9va48jgkxy116i3lwgvavjm4hj0nm9f5bkskqn6y741"))))
+    (sha256 (base32 "1822nahbkwxx6gdg26q6shx68kx34wbzkr3wbamvgl7n0658kv0l"))))
 
 (define-public pi-coding-agent-bin
   (package
@@ -1347,7 +1347,7 @@ vendored into node_modules.")
     (license license:expat)))
 
 (define %oh-my-pi-version
-  "18.18.7")
+  "19.4.11")
 
 (define %oh-my-pi-source
   (origin
@@ -1355,7 +1355,7 @@ vendored into node_modules.")
     (uri (string-append
           "https://github.com/can1357/oh-my-pi/releases/download/v"
           %oh-my-pi-version "/omp-linux-x64"))
-    (sha256 (base32 "1cab18dv9k7m0ck92cn6spphiimx0snhlxlilmk3f2i6xdpj2v7a"))))
+    (sha256 (base32 "1rs4qgd1rs4gpnccnb62kkn3lga9qpi917vrhma7pfqzfjji6zk7"))))
 
 (define-public oh-my-pi-bin
   (package
@@ -2956,7 +2956,7 @@ kitty, ghostty, mlterm, xterm, etc.).")
 (define-public qoder-cli-bin
   (package
     (name "qoder-cli-bin")
-    (version "1.1.86")
+    (version "1.1.110")
     (source
      (origin
        (method url-fetch)
@@ -2964,7 +2964,7 @@ kitty, ghostty, mlterm, xterm, etc.).")
              "https://qoder-ide.oss-accelerate.aliyuncs.com/qodercli/releases/"
              version "/qodercli-linux-x64.tar.gz"))
        (sha256
-        (base32 "0m0k4jr0sip80h394sbhmwyzp57gjk6aj3gq9qkdixqsskff93gq"))))
+        (base32 "1mjqq9afmqsjmnmqfwlfmfk7mmh9aglk2myhwzdbgb69an7hp62l"))))
     (build-system trivial-build-system)
     (arguments
      (list
@@ -3005,14 +3005,14 @@ build software, inspect code, and execute workflows.")
 (define-public qoder-desktop-bin
   (package
     (name "qoder-desktop-bin")
-    (version "0.5.7")
+    (version "0.6.8")
     (source
      (origin
        (method url-fetch)
        (uri (string-append "https://download.qoder.com/qoder-app/releases/"
                            version "/Qoder-linux-amd64.deb"))
        (sha256
-        (base32 "0894ai35gy7hi7iwbc01gp0kxnr9vwrnx8hh8arlcln80678xyyb"))))
+        (base32 "137ixmd2f77wrv0wr7zmx1fn2xmm2da8sylrmj9zc363j833y252"))))
     (build-system copy-build-system)
     (supported-systems '("x86_64-linux"))
     (arguments
@@ -3421,7 +3421,7 @@ and is not endorsed by Guix upstream.")
 ;;; cua-cursor-theme helper relative to its own executable.
 
 (define %cua-driver-version
-  "0.47.5")
+  "0.73.7")
 
 (define %cua-driver-source
   (origin
@@ -3434,7 +3434,7 @@ and is not endorsed by Guix upstream.")
           "https://github.com/trycua/cua/releases/download/cua-driver-rs-v"
           %cua-driver-version "/cua-driver-rs-" %cua-driver-version
           "-linux-x86_64.tar.gz"))
-    (sha256 (base32 "1myxyzy5l1xbr95w0zvlkjzzpywffg4kkaqdm55dc8my2j3vxlxw"))))
+    (sha256 (base32 "0d2wscvx1w3b63v4v9k3q2i4pxxbvwi3zy8zcdf329qsxz70l8ww"))))
 
 (define-public cua-driver-bin
   (package
@@ -3523,7 +3523,7 @@ state live in @file{~/.cua-driver}.")
 ;;; reports no avx2 flag in /proc/cpuinfo at all.
 ;;; ---------------------------------------------------------------------------
 (define %cloudflared-version
-  "2026.10.7")
+  "2026.12.0")
 
 (define %cloudflared-source
   (origin
@@ -3531,7 +3531,7 @@ state live in @file{~/.cua-driver}.")
     (uri (string-append
           "https://github.com/cloudflare/cloudflared/releases/download/"
           %cloudflared-version "/cloudflared-linux-amd64"))
-    (sha256 (base32 "0whqz6wpm8abfp9a75b237k7fanqj74pq2l7inxc5pl3id8zp68z"))))
+    (sha256 (base32 "1vx3kgxw97clranj2jbch4svlr4kzzldi0yy7d5fx6xcvx03z9sm"))))
 
 (define-public cloudflared
   (package
@@ -3621,7 +3621,7 @@ nothing is written at install time.")
 ;;; kernel enables.
 ;;; ---------------------------------------------------------------------------
 (define %kilocode-version
-  "7.8.27")
+  "7.8.40")
 
 (define %kilocode-url
   "https://github.com/Kilo-Org/kilocode/releases/download/v")
@@ -3631,14 +3631,14 @@ nothing is written at install time.")
     (method url-fetch)
     (uri (string-append %kilocode-url %kilocode-version
                         "/kilo-linux-x64.tar.gz"))
-    (sha256 (base32 "026yha2lwkc16y4zw4691a7ppynh6h6z1c28kwr3lic7vm3al22c"))))
+    (sha256 (base32 "1lghkd6sxg8jga4q3cv6v4j55ac71f0s24z651n30mqv5ybxikaw"))))
 
 (define kilocode-baseline-source
   (origin
     (method url-fetch)
     (uri (string-append %kilocode-url %kilocode-version
                         "/kilo-linux-x64-baseline.tar.gz"))
-    (sha256 (base32 "0vx7glssyyqq1gzipc66vfgp0bhj6iqai30xd3r5i5gsfp54h9xm"))))
+    (sha256 (base32 "0mnniy868g1r8jh6f7hhd2myap2y89dvvjhgrwc9q7wc9mw3k7mr"))))
 
 (define-public kilocode-bin
   (package

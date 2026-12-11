@@ -85,13 +85,13 @@
 ;; its CDN faster than it tags the repository -- when 3.15.3 was on the CDN the
 ;; newest tag was still v3.14.3.  Keeping one variable per delivery means
 ;; bumping the desktop app cannot drag the source package's git tag along.
-;; The source build stays at v3.14.3 for a second reason as of 3.17.2: the
-;; newer lockfile resolves vitest with a peer-suffix .pnpm directory name of
-;; 335 bytes, over the kernel's 255-byte component limit, and the manifest
-;; build cannot mkdir it.  Revisit when upstream's resolution changes or the
-;; manifest learns shortened .pnpm names.
+;; The source build stays at v3.14.3 for a second reason as of the 3.17.2-era
+;; lockfile (still true at 4.2.0): the newer lockfile resolves vitest with a
+;; peer-suffix .pnpm directory name of 335 bytes, over the kernel's 255-byte
+;; component limit, and the manifest build cannot mkdir it.  Revisit when
+;; upstream's resolution changes or the manifest learns shortened .pnpm names.
 (define %bin-version
-  "3.17.2")
+  "4.2.0")
 
 ;;; Tag v3.14.3.  Pinned by commit rather than tag: a tag can be moved, and
 ;;; git-fetch has to resolve the object name anyway.
@@ -511,11 +511,11 @@ plugin, MCP and search tooling.")
 ;;; is not cross-compilation: binary-build systems of this kind want the
 ;;; matching .deb on the matching machine.
 (define %zcode-bin-builds
-  `(("x86_64-linux" "linux-x64" . "0xgmmzss89ipl2b8zhk7hb336z1k18q08d9iwxbawijwg4m7pv46")
+  `(("x86_64-linux" "linux-x64" . "1njqsxk70m34zfi111kqvxdyxcg9y2h4jz52i2hf6pj6mfsmi73q")
     ;; Declared because upstream serves the arm64 .deb, and the URL and payload
     ;; layout are the same; no runner here can verify it, since binary packages
     ;; of this kind do not cross-compile.
-    ("aarch64-linux" "linux-arm64" . "06y1a7gaz5sr9b0q63k6ymhcacadgqlrigi4gq20mdws8fa3v70z")))
+    ("aarch64-linux" "linux-arm64" . "0mnn19j4q0s0rqwc0p4m1lwlaf8fplgg3gxnfk7qzdxijs07b5kk")))
 
 (define (zcode-bin-source)
   (let* ((entry (or (assoc (%current-system) %zcode-bin-builds)

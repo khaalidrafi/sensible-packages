@@ -37,16 +37,16 @@
   #:use-module (gnu packages gcc))
 
 (define %moli-version
-  ;; Upstream tags this v1.1.18; the tarball's VERSION file and
-  ;; `moli --version' both say 1.1.18.
-  "1.1.18")
+  ;; Upstream tags this v1.1.31; the tarball's VERSION file and
+  ;; `moli --version' both say 1.1.31.
+  "1.1.31")
 
 (define %moli-source
   (origin
     (method url-fetch)
     (uri (string-append "https://github.com/lexmount/moli/releases/download/v"
           %moli-version "/moli-x86_64-unknown-linux-gnu.tar.gz"))
-    (sha256 (base32 "1ca8dbd65p3yw4wngl4z8nc0yp0r5adbbvg16s8vn5mhnaymywar"))))
+    (sha256 (base32 "12wgh91xpnwdlj0ap10900xj9l7zj5gzkvaw492scrsbhs9v1zak"))))
 
 (define-public moli-bin
   (package
