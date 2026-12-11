@@ -101,11 +101,11 @@
     (method url-fetch)
     ;; Not the auto-updater manifest URL (a moving target and not a
     ;; tarball): the versioned GCS object the manifest resolves to.
-    (uri "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.29-4984632496750592/linux-x64/cli_linux_x64.tar.gz")
-    (file-name (string-append "antigravity-cli-"
-                              %google-antigravity-version ".tar.gz"))
-    (sha256
-     (base32 "0m9m4rdhgc25kk33kml54yw155jniw83v7fajv2dcyn7x0xvayk1"))))
+    (uri
+     "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.29-4984632496750592/linux-x64/cli_linux_x64.tar.gz")
+    (file-name (string-append "antigravity-cli-" %google-antigravity-version
+                              ".tar.gz"))
+    (sha256 (base32 "0m9m4rdhgc25kk33kml54yw155jniw83v7fajv2dcyn7x0xvayk1"))))
 
 (define-public google-antigravity
   (package
@@ -136,7 +136,7 @@
               (lambda* (#:key inputs outputs #:allow-other-keys)
                 (let* ((out (assoc-ref outputs "out"))
                        (binary (string-append out
-                                              "/lib/google-antigravity/antigravity"))
+                                "/lib/google-antigravity/antigravity"))
                        (patchelf (string-append (assoc-ref inputs "patchelf")
                                                 "/bin/patchelf"))
                        (loader (string-append (assoc-ref inputs "libc")
@@ -152,30 +152,34 @@
                        (bash (string-append (assoc-ref inputs "bash-minimal")
                                             "/bin/bash"))
                        (payload (string-append out
-                                               "/lib/google-antigravity/antigravity"))
+                                 "/lib/google-antigravity/antigravity"))
                        (wrapper (string-append out "/bin/agy"))
                        ;; The browserless audit-and-deployment workflow: agy
                        ;; drives the CLIs and MCP servers of the other four
                        ;; packages plus curl, jq and python, so they go on
                        ;; its PATH the way zcode's wrapper adds xdg-utils.
-                       (path (string-join
-                              (map (lambda (input)
-                                     (string-append (assoc-ref inputs input)
-                                                    "/bin"))
-                                   '("node-google-clasp"
-                                     "google-cloud-sdk"
-                                     "node-google-workspace-cli"
-                                     "node-google-cloud-mcp"
-                                     "curl" "jq" "python"))
-                              ":")))
+                       (path (string-join (map (lambda (input)
+                                                 (string-append (assoc-ref
+                                                                 inputs input)
+                                                                "/bin"))
+                                               '("node-google-clasp"
+                                                 "google-cloud-sdk"
+                                                 "node-google-workspace-cli"
+                                                 "node-google-cloud-mcp"
+                                                 "curl"
+                                                 "jq"
+                                                 "python")) ":")))
                   ;; A script, not a symlink: a symlink cannot set the
                   ;; PATH (or, one day, a flag) -- the devin-bin and
                   ;; autoclaw-bin precedent.
                   (mkdir-p (string-append out "/bin"))
                   (call-with-output-file wrapper
                     (lambda (port)
-                      (format port "#!~a\nexport PATH=~a${PATH:+:$PATH}\nexec ~a \"$@\"\n"
-                              bash path payload)))
+                      (format port "#!~a
+export PATH=~a${PATH:+:$PATH}
+exec ~a \"$@\"
+" bash path
+                              payload)))
                   (chmod wrapper #o555))))
             (add-after 'make-wrapper 'check-version
               (lambda* (#:key outputs #:allow-other-keys)
@@ -193,14 +197,13 @@
                                    (string-trim-both line) "")))
                   (unless (and (zero? status)
                                (string=? answer expected))
-                    (error
-                     "agy --version does not answer the pinned version"
-                     (list 'exit
-                           status
-                           'stdout
-                           line
-                           'expected
-                           expected)))
+                    (error "agy --version does not answer the pinned version"
+                           (list 'exit
+                                 status
+                                 'stdout
+                                 line
+                                 'expected
+                                 expected)))
                   (format #t "agy --version answered: ~a~%" line))))))))
     ;; glibc for the store loader path patchelf installs in the binary;
     ;; patchelf to install it.  The other inputs exist for the wrapper's
@@ -211,7 +214,9 @@
                   google-cloud-sdk
                   node-google-workspace-cli
                   node-google-cloud-mcp
-                  curl jq python))
+                  curl
+                  jq
+                  python))
     (home-page "https://antigravity.google")
     (synopsis "Google Antigravity CLI (prebuilt)")
     (description
@@ -254,11 +259,9 @@ store, so the packaged pin is what runs.")
 (define %clasp-source
   (origin
     (method url-fetch)
-    (uri (string-append
-          "https://registry.npmjs.org/@google/clasp/-/clasp-"
-          %clasp-version ".tgz"))
-    (sha256
-     (base32 "0plgq692ga64g71ljyyp7ig8l4qljxlhc496r1546q183yq9iysy"))))
+    (uri (string-append "https://registry.npmjs.org/@google/clasp/-/clasp-"
+                        %clasp-version ".tgz"))
+    (sha256 (base32 "0plgq692ga64g71ljyyp7ig8l4qljxlhc496r1546q183yq9iysy"))))
 
 (define %clasp-build-inputs
   ;; Guix wants its inputs as lists; (clasp-modules) keeps them as pairs.
@@ -326,8 +329,7 @@ store, so the packaged pin is what runs.")
                                       "/bin/bash"))
                  (tar (string-append (assoc-ref %build-inputs "tar")
                                      "/bin/tar"))
-                 (gzip (string-append (assoc-ref %build-inputs "gzip")
-                                      "/bin"))
+                 (gzip (string-append (assoc-ref %build-inputs "gzip") "/bin"))
                  (node (string-append (assoc-ref %build-inputs "node")
                                       "/bin/node"))
                  (tab (char-set #\tab)))
@@ -341,8 +343,7 @@ store, so the packaged pin is what runs.")
               (with-directory-excursion target
                 (invoke tar "xzf" tarball "--strip-components=1")))
             (define manifest
-              (call-with-input-file (assoc-ref %build-inputs
-                                               "clasp-manifest")
+              (call-with-input-file (assoc-ref %build-inputs "clasp-manifest")
                 (lambda (port)
                   (let loop
                     ((line (read-line port))
@@ -387,7 +388,7 @@ store, so the packaged pin is what runs.")
             (for-each (lambda (file)
                         (install-file (string-append lib "/" file)
                                       (string-append out
-                                                     "/share/doc/node-google-clasp")))
+                                       "/share/doc/node-google-clasp")))
                       (list "LICENSE" "README.md"))
             ;; FATAL: the build dies unless the assembled tree answers
             ;; the pinned version -- a stale or broken node_modules can
@@ -402,14 +403,13 @@ store, so the packaged pin is what runs.")
                                (string-trim-both line) "")))
               (unless (and (zero? status)
                            (string=? answer expected))
-                (error
-                 "clasp --version does not answer the pinned version"
-                 (list 'exit
-                       status
-                       'stdout
-                       line
-                       'expected
-                       expected)))
+                (error "clasp --version does not answer the pinned version"
+                       (list 'exit
+                             status
+                             'stdout
+                             line
+                             'expected
+                             expected)))
               (format #t "clasp --version answered: ~a~%" line))))))
     (home-page "https://developers.google.com/clasp/")
     (synopsis "Command-line tool for Google Apps Script development")
@@ -461,8 +461,7 @@ credentials under @file{~/.clasprc.json}.")
     (uri (string-append
           "https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/"
           "google-cloud-cli-" %google-cloud-sdk-version "-linux-x86_64.tar.gz"))
-    (sha256
-     (base32 "0d1ihlk0b985s6w15rpcq0wjsba5riiz9zxfnv1431xgih91l9kl"))))
+    (sha256 (base32 "0d1ihlk0b985s6w15rpcq0wjsba5riiz9zxfnv1431xgih91l9kl"))))
 
 (define-public google-cloud-sdk
   (package
@@ -499,8 +498,7 @@ credentials under @file{~/.clasprc.json}.")
                        (python (string-append (assoc-ref inputs "python")
                                               "/bin/python3"))
                        (sdk (string-append out "/lib/google-cloud-sdk"))
-                       (coreutils (string-append (assoc-ref inputs
-                                                           "coreutils")
+                       (coreutils (string-append (assoc-ref inputs "coreutils")
                                                  "/bin"))
                        (bin (string-append out "/bin")))
                   (define (wrap-program-with-env name)
@@ -515,12 +513,15 @@ credentials under @file{~/.clasprc.json}.")
                           (real (string-append sdk "/bin/" name)))
                       (call-with-output-file wrapper
                         (lambda (port)
-                          (format port (string-append
-                                        "#!~a\n"
-                                        "export CLOUDSDK_PYTHON=~a\n"
-                                        "export PATH=~a${PATH:+:$PATH}\n"
-                                        "exec ~a \"$@\"\n")
-                                  bash python coreutils real)))
+                          (format port
+                                  (string-append "#!~a\n"
+                                   "export CLOUDSDK_PYTHON=~a\n"
+                                   "export PATH=~a${PATH:+:$PATH}\n"
+                                   "exec ~a \"$@\"\n")
+                                  bash
+                                  python
+                                  coreutils
+                                  real)))
                       (chmod wrapper #o555)))
                   (mkdir-p bin)
                   ;; The three entry points the workflow drives; the same
@@ -547,7 +548,7 @@ credentials under @file{~/.clasprc.json}.")
                 (let* ((gcloud (string-append (assoc-ref outputs "out")
                                               "/bin/gcloud"))
                        (expected (string-append "Google Cloud SDK "
-                                               #$%google-cloud-sdk-version))
+                                                #$%google-cloud-sdk-version))
                        (config (string-append (getcwd) "/gcloud-smoke-config")))
                   (mkdir config)
                   (setenv "CLOUDSDK_CONFIG" config)
@@ -616,10 +617,8 @@ service-account key for the browserless path).")
     ;; binary.
     (uri (string-append
           "https://github.com/googleworkspace/cli/releases/download/v"
-          %gws-version
-          "/google-workspace-cli-x86_64-unknown-linux-gnu.tar.gz"))
-    (sha256
-     (base32 "07swihm7jsv4yhbvpk7bnqagqh028jyfr9v30354ra7isbdyqy6y"))))
+          %gws-version "/google-workspace-cli-x86_64-unknown-linux-gnu.tar.gz"))
+    (sha256 (base32 "07swihm7jsv4yhbvpk7bnqagqh028jyfr9v30354ra7isbdyqy6y"))))
 
 (define-public node-google-workspace-cli
   (package
@@ -654,14 +653,15 @@ service-account key for the browserless path).")
                                                 "/bin/patchelf"))
                        (loader (string-append (assoc-ref inputs "libc")
                                               "/lib/ld-linux-x86-64.so.2"))
-                       (rpath (string-append (assoc-ref inputs "gcc")
-                                             "/lib")))
+                       (rpath (string-append (assoc-ref inputs "gcc") "/lib")))
                   ;; libgcc_s comes from gcc's lib output, so the rpath
                   ;; names it -- the moli treatment.  NEEDED is otherwise
                   ;; glibc-only.
                   (invoke patchelf
-                          "--set-interpreter" loader
-                          "--set-rpath" rpath
+                          "--set-interpreter"
+                          loader
+                          "--set-rpath"
+                          rpath
                           binary))))
             (add-after 'patch-elf 'make-wrapper
               (lambda* (#:key inputs outputs #:allow-other-keys)
@@ -669,7 +669,7 @@ service-account key for the browserless path).")
                        (bash (string-append (assoc-ref inputs "bash-minimal")
                                             "/bin/bash"))
                        (payload (string-append out
-                                               "/lib/google-workspace-cli/gws"))
+                                 "/lib/google-workspace-cli/gws"))
                        (wrapper (string-append out "/bin/gws")))
                   ;; A script, not a symlink: a symlink cannot add
                   ;; arguments, and the day this wrapper needs a flag the
@@ -689,7 +689,8 @@ service-account key for the browserless path).")
                 ;; and exits 0.
                 (let* ((gws (string-append (assoc-ref outputs "out")
                                            "/bin/gws"))
-                       (expected (string-append "gws " #$%gws-version))
+                       (expected (string-append "gws "
+                                                #$%gws-version))
                        (port (open-pipe* OPEN_READ gws "--version"))
                        (line (read-line port))
                        (status (close-pipe port))
@@ -697,20 +698,20 @@ service-account key for the browserless path).")
                                    (string-trim-both line) "")))
                   (unless (and (zero? status)
                                (string=? answer expected))
-                    (error
-                     "gws --version does not answer the pinned version"
-                     (list 'exit
-                           status
-                           'stdout
-                           line
-                           'expected
-                           expected)))
+                    (error "gws --version does not answer the pinned version"
+                           (list 'exit
+                                 status
+                                 'stdout
+                                 line
+                                 'expected
+                                 expected)))
                   (format #t "gws --version answered: ~a~%" line))))))))
     ;; glibc for the store loader path patchelf installs in the binary;
     ;; patchelf to install it.  gcc's lib output holds libgcc_s on the
     ;; rpath; bash-minimal is the wrapper's interpreter.
     (native-inputs (list patchelf glibc))
-    (inputs (list bash-minimal (list gcc "lib")))
+    (inputs (list bash-minimal
+                  (list gcc "lib")))
     (home-page "https://github.com/googleworkspace/cli")
     (synopsis "Google Workspace CLI (prebuilt)")
     (description
@@ -758,8 +759,7 @@ Guix store.")
     (uri (string-append
           "https://registry.npmjs.org/@google-cloud/gcloud-mcp/-/"
           "gcloud-mcp-" %gcloud-mcp-version ".tgz"))
-    (sha256
-     (base32 "1npankfrfs8hks5p8d1n9qb8krfjf9fllh5l9fq7yg3v39ja6ss3"))))
+    (sha256 (base32 "1npankfrfs8hks5p8d1n9qb8krfjf9fllh5l9fq7yg3v39ja6ss3"))))
 
 ;;; The bundle's externals: ajv and ajv-formats plus everything those pull
 ;;; at the subpaths the bundle requires (ajv/dist/runtime/*,
@@ -782,15 +782,21 @@ Guix store.")
 (define (%gcloud-mcp-origin name version digest)
   (origin
     (method url-fetch)
-    (uri (string-append "https://registry.npmjs.org/" name
-                        "/-/" name "-" version ".tgz"))
+    (uri (string-append "https://registry.npmjs.org/"
+                        name
+                        "/-/"
+                        name
+                        "-"
+                        version
+                        ".tgz"))
     (sha256 (base32 digest))))
 
 (define %gcloud-mcp-node-inputs
   (map (lambda (spec)
          (match spec
            ((name version digest)
-            (list name (%gcloud-mcp-origin name version digest)))))
+            (list name
+                  (%gcloud-mcp-origin name version digest)))))
        %gcloud-mcp-node-deps))
 
 (define-public node-google-cloud-mcp
@@ -826,15 +832,17 @@ Guix store.")
                   ;; tar and gzip are standard implicit inputs of the
                   ;; build system, so plain invoke reaches them.
                   (for-each (lambda (label)
-                              (let ((dest (string-append node-modules
-                                                         "/" label)))
+                              (let ((dest (string-append node-modules "/"
+                                                         label)))
                                 (mkdir-p dest)
-                                (invoke "tar" "xzf"
+                                (invoke "tar"
+                                        "xzf"
                                         (assoc-ref inputs label)
-                                        "-C" dest "--strip-components=1")))
-                            '("ajv" "ajv-formats" "fast-deep-equal"
-                              "fast-uri" "json-schema-traverse"
-                              "require-from-string")))))
+                                        "-C"
+                                        dest
+                                        "--strip-components=1")))
+                            '("ajv" "ajv-formats" "fast-deep-equal" "fast-uri"
+                              "json-schema-traverse" "require-from-string")))))
             (add-after 'unpack-node-deps 'make-wrapper
               (lambda* (#:key inputs outputs #:allow-other-keys)
                 (let* ((out (assoc-ref outputs "out"))
@@ -843,11 +851,11 @@ Guix store.")
                        (node (string-append (assoc-ref inputs "node")
                                             "/bin/node"))
                        (gcloud (string-append (assoc-ref inputs
-                                                          "google-cloud-sdk")
+                                                         "google-cloud-sdk")
                                               "/bin"))
                        (payload (string-append out
-                                               "/lib/node_modules/@google-cloud/"
-                                               "gcloud-mcp/dist/bundle.js"))
+                                 "/lib/node_modules/@google-cloud/"
+                                 "gcloud-mcp/dist/bundle.js"))
                        (wrapper (string-append out "/bin/gcloud-mcp")))
                   ;; The server execs `gcloud' off PATH (measured: without
                   ;; it, startup dies with "gcloud executable not found"),
@@ -856,11 +864,14 @@ Guix store.")
                   (mkdir-p (string-append out "/bin"))
                   (call-with-output-file wrapper
                     (lambda (port)
-                      (format port (string-append
-                                    "#!~a\n"
-                                    "export PATH=~a${PATH:+:$PATH}\n"
-                                    "exec ~a ~a \"$@\"\n")
-                              bash gcloud node payload)))
+                      (format port
+                              (string-append "#!~a\n"
+                                             "export PATH=~a${PATH:+:$PATH}\n"
+                                             "exec ~a ~a \"$@\"\n")
+                              bash
+                              gcloud
+                              node
+                              payload)))
                   (chmod wrapper #o555))))
             (add-after 'make-wrapper 'check-version
               (lambda* (#:key outputs #:allow-other-keys)
