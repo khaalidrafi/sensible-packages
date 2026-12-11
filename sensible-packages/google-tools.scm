@@ -68,174 +68,6 @@
   #:use-module (ice-9 match))
 
 ;;;
-;;; Google Antigravity -- the `agy' CLI (vendor binary).
-;;;
-
-;;; Upstream's Unix installer (https://antigravity.google/cli/install.sh)
-;;; resolves a per-platform JSON manifest and downloads the tarball named
-;;; there; the manifest's URL is on the auto-updater Cloud Run domain, so
-;;; the SOURCE here pins the storage.googleapis.com URL the current
-;;; manifest names.  That URL carries the release build stamp
-;;; (1.5.29-4984632496750592), not just the version: re-resolving it after
-;;; a bump is `curl .../manifests/linux_amd64.json', whose sha512 upstream
-;;; also publishes -- the pin below was verified against it.
-;;;
-;;; The payload is one stripped ELF (338MB: the runtime embeds its world).
-;;; `readelf -d' reports only glibc sonames (libresolv, libpthread, libm,
-;;; libdl, librt, libc, ld-linux) -- no zlib, no openssl, no libstdc++ --
-;;; so patchelf rewrites the interpreter and nothing else, and the wrapper
-;;; needs no LD_LIBRARY_PATH: the opencode-browse treatment, not the
-;;; zcode-bin one.  `readelf -n' shows no x86 ISA property note, and no
-;;; AVX2 requirement could be verified from here: whether the build runs on
-;;; the channel's pre-Haswell Celeron is untested, unlike opencode-browse.
-;;;
-;;; The CLI self-updates in the background during regular runs when it can
-;;; write its own file; on Guix the store path is read-only, so an update
-;;; attempt just fails and the packaged pin stands.
-
-(define %google-antigravity-version
-  "1.5.29")
-
-(define %google-antigravity-source
-  (origin
-    (method url-fetch)
-    ;; Not the auto-updater manifest URL (a moving target and not a
-    ;; tarball): the versioned GCS object the manifest resolves to.
-    (uri
-     "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.29-4984632496750592/linux-x64/cli_linux_x64.tar.gz")
-    (file-name (string-append "antigravity-cli-" %google-antigravity-version
-                              ".tar.gz"))
-    (sha256 (base32 "0m9m4rdhgc25kk33kml54yw155jniw83v7fajv2dcyn7x0xvayk1"))))
-
-(define-public google-antigravity
-  (package
-    (name "google-antigravity")
-    (version %google-antigravity-version)
-    (source
-     %google-antigravity-source)
-    (build-system copy-build-system)
-    (supported-systems '("x86_64-linux"))
-    (arguments
-     (list
-      ;; Vendor ELF: only the interpreter is patched below, and upstream
-      ;; ships it stripped already.
-      #:validate-runpath? #f
-      #:strip-binaries? #f
-      ;; The tarball is flat (no package/ prefix): its only member is the
-      ;; `antigravity' binary, installed under lib/google-antigravity the
-      ;; way every vendor payload in this channel lives under lib/<name>.
-      #:install-plan
-      #~'(("." "lib/google-antigravity"))
-      #:phases
-      #~(begin
-          (use-modules (srfi srfi-13)
-                       (ice-9 popen)
-                       (ice-9 rdelim))
-          (modify-phases %standard-phases
-            (add-after 'install 'patch-elf
-              (lambda* (#:key inputs outputs #:allow-other-keys)
-                (let* ((out (assoc-ref outputs "out"))
-                       (binary (string-append out
-                                "/lib/google-antigravity/antigravity"))
-                       (patchelf (string-append (assoc-ref inputs "patchelf")
-                                                "/bin/patchelf"))
-                       (loader (string-append (assoc-ref inputs "libc")
-                                              "/lib/ld-linux-x86-64.so.2")))
-                  ;; NEEDED is glibc-only and the binary dlopens nothing,
-                  ;; so the store loader resolves every soname in its own
-                  ;; glibc output: interpreter only, no rpath, no
-                  ;; LD_LIBRARY_PATH -- the opencode-browse reasoning.
-                  (invoke patchelf "--set-interpreter" loader binary))))
-            (add-after 'patch-elf 'make-wrapper
-              (lambda* (#:key inputs outputs #:allow-other-keys)
-                (let* ((out (assoc-ref outputs "out"))
-                       (bash (string-append (assoc-ref inputs "bash-minimal")
-                                            "/bin/bash"))
-                       (payload (string-append out
-                                 "/lib/google-antigravity/antigravity"))
-                       (wrapper (string-append out "/bin/agy"))
-                       ;; The browserless audit-and-deployment workflow: agy
-                       ;; drives the CLIs and MCP servers of the other four
-                       ;; packages plus curl, jq and python, so they go on
-                       ;; its PATH the way zcode's wrapper adds xdg-utils.
-                       (path (string-join (map (lambda (input)
-                                                 (string-append (assoc-ref
-                                                                 inputs input)
-                                                                "/bin"))
-                                               '("node-google-clasp"
-                                                 "google-cloud-sdk"
-                                                 "node-google-workspace-cli"
-                                                 "node-google-cloud-mcp"
-                                                 "curl"
-                                                 "jq"
-                                                 "python")) ":")))
-                  ;; A script, not a symlink: a symlink cannot set the
-                  ;; PATH (or, one day, a flag) -- the devin-bin and
-                  ;; autoclaw-bin precedent.
-                  (mkdir-p (string-append out "/bin"))
-                  (call-with-output-file wrapper
-                    (lambda (port)
-                      (format port "#!~a
-export PATH=~a${PATH:+:$PATH}
-exec ~a \"$@\"
-" bash path
-                              payload)))
-                  (chmod wrapper #o555))))
-            (add-after 'make-wrapper 'check-version
-              (lambda* (#:key outputs #:allow-other-keys)
-                ;; FATAL: the build dies unless the installed command
-                ;; answers the pinned version -- a wrong-binary output can
-                ;; never silently pass.  Measured behaviour of this exact
-                ;; pin: `agy --version' prints the bare version and exits 0.
-                (let* ((agy (string-append (assoc-ref outputs "out")
-                                           "/bin/agy"))
-                       (expected #$%google-antigravity-version)
-                       (port (open-pipe* OPEN_READ agy "--version"))
-                       (line (read-line port))
-                       (status (close-pipe port))
-                       (answer (if (string? line)
-                                   (string-trim-both line) "")))
-                  (unless (and (zero? status)
-                               (string=? answer expected))
-                    (error "agy --version does not answer the pinned version"
-                           (list 'exit
-                                 status
-                                 'stdout
-                                 line
-                                 'expected
-                                 expected)))
-                  (format #t "agy --version answered: ~a~%" line))))))))
-    ;; glibc for the store loader path patchelf installs in the binary;
-    ;; patchelf to install it.  The other inputs exist for the wrapper's
-    ;; PATH: the whole google-tools set plus curl, jq and python.
-    (native-inputs (list patchelf glibc))
-    (inputs (list bash-minimal
-                  node-google-clasp
-                  google-cloud-sdk
-                  node-google-workspace-cli
-                  node-google-cloud-mcp
-                  curl
-                  jq
-                  python))
-    (home-page "https://antigravity.google")
-    (synopsis "Google Antigravity CLI (prebuilt)")
-    (description
-     "Antigravity is Google's agentic development platform.  This package
-installs the @code{agy} command-line interface -- the same agent the
-Antigravity IDE runs, driving the Gemini models with planning, workflows and
-swarms -- from upstream's published prebuilt Linux x86_64 build.  The ELF
-interpreter is patched for the Guix store; the binary needs nothing beyond
-glibc.  The wrapper puts the channel's @code{clasp}, @code{gcloud},
-@code{gws} and @code{gcloud-mcp} plus @code{curl}, @code{jq} and
-@code{python} on @code{agy}'s PATH, so a single @code{guix shell
-google-antigravity} is a complete browserless audit-and-deployment
-toolkit.  Note the CLI is closed software under the Antigravity terms of
-service, and its background self-updater cannot write to the read-only
-store, so the packaged pin is what runs.")
-    (license (license:non-copyleft "https://antigravity.google/terms"
-              "Proprietary Google Antigravity terms of service — unfree."))))
-
-;;;
 ;;; clasp -- the Apps Script CLI (@google/clasp, a real Node package).
 ;;;
 
@@ -918,5 +750,173 @@ from @code{google-cloud-sdk} is on its PATH.  Run it with
 MCP client at the command directly; authentication reuses @code{gcloud}'s
 (@code{gcloud auth application-default login}).")
     (license license:asl2.0)))
+
+;;;
+;;; Google Antigravity -- the `agy' CLI (vendor binary).
+;;;
+
+;;; Upstream's Unix installer (https://antigravity.google/cli/install.sh)
+;;; resolves a per-platform JSON manifest and downloads the tarball named
+;;; there; the manifest's URL is on the auto-updater Cloud Run domain, so
+;;; the SOURCE here pins the storage.googleapis.com URL the current
+;;; manifest names.  That URL carries the release build stamp
+;;; (1.5.29-4984632496750592), not just the version: re-resolving it after
+;;; a bump is `curl .../manifests/linux_amd64.json', whose sha512 upstream
+;;; also publishes -- the pin below was verified against it.
+;;;
+;;; The payload is one stripped ELF (338MB: the runtime embeds its world).
+;;; `readelf -d' reports only glibc sonames (libresolv, libpthread, libm,
+;;; libdl, librt, libc, ld-linux) -- no zlib, no openssl, no libstdc++ --
+;;; so patchelf rewrites the interpreter and nothing else, and the wrapper
+;;; needs no LD_LIBRARY_PATH: the opencode-browse treatment, not the
+;;; zcode-bin one.  `readelf -n' shows no x86 ISA property note, and no
+;;; AVX2 requirement could be verified from here: whether the build runs on
+;;; the channel's pre-Haswell Celeron is untested, unlike opencode-browse.
+;;;
+;;; The CLI self-updates in the background during regular runs when it can
+;;; write its own file; on Guix the store path is read-only, so an update
+;;; attempt just fails and the packaged pin stands.
+
+(define %google-antigravity-version
+  "1.5.29")
+
+(define %google-antigravity-source
+  (origin
+    (method url-fetch)
+    ;; Not the auto-updater manifest URL (a moving target and not a
+    ;; tarball): the versioned GCS object the manifest resolves to.
+    (uri
+     "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.29-4984632496750592/linux-x64/cli_linux_x64.tar.gz")
+    (file-name (string-append "antigravity-cli-" %google-antigravity-version
+                              ".tar.gz"))
+    (sha256 (base32 "0m9m4rdhgc25kk33kml54yw155jniw83v7fajv2dcyn7x0xvayk1"))))
+
+(define-public google-antigravity
+  (package
+    (name "google-antigravity")
+    (version %google-antigravity-version)
+    (source
+     %google-antigravity-source)
+    (build-system copy-build-system)
+    (supported-systems '("x86_64-linux"))
+    (arguments
+     (list
+      ;; Vendor ELF: only the interpreter is patched below, and upstream
+      ;; ships it stripped already.
+      #:validate-runpath? #f
+      #:strip-binaries? #f
+      ;; The tarball is flat (no package/ prefix): its only member is the
+      ;; `antigravity' binary, installed under lib/google-antigravity the
+      ;; way every vendor payload in this channel lives under lib/<name>.
+      #:install-plan
+      #~'(("." "lib/google-antigravity"))
+      #:phases
+      #~(begin
+          (use-modules (srfi srfi-13)
+                       (ice-9 popen)
+                       (ice-9 rdelim))
+          (modify-phases %standard-phases
+            (add-after 'install 'patch-elf
+              (lambda* (#:key inputs outputs #:allow-other-keys)
+                (let* ((out (assoc-ref outputs "out"))
+                       (binary (string-append out
+                                "/lib/google-antigravity/antigravity"))
+                       (patchelf (string-append (assoc-ref inputs "patchelf")
+                                                "/bin/patchelf"))
+                       (loader (string-append (assoc-ref inputs "libc")
+                                              "/lib/ld-linux-x86-64.so.2")))
+                  ;; NEEDED is glibc-only and the binary dlopens nothing,
+                  ;; so the store loader resolves every soname in its own
+                  ;; glibc output: interpreter only, no rpath, no
+                  ;; LD_LIBRARY_PATH -- the opencode-browse reasoning.
+                  (invoke patchelf "--set-interpreter" loader binary))))
+            (add-after 'patch-elf 'make-wrapper
+              (lambda* (#:key inputs outputs #:allow-other-keys)
+                (let* ((out (assoc-ref outputs "out"))
+                       (bash (string-append (assoc-ref inputs "bash-minimal")
+                                            "/bin/bash"))
+                       (payload (string-append out
+                                 "/lib/google-antigravity/antigravity"))
+                       (wrapper (string-append out "/bin/agy"))
+                       ;; The browserless audit-and-deployment workflow: agy
+                       ;; drives the CLIs and MCP servers of the other four
+                       ;; packages plus curl, jq and python, so they go on
+                       ;; its PATH the way zcode's wrapper adds xdg-utils.
+                       (path (string-join (map (lambda (input)
+                                                 (string-append (assoc-ref
+                                                                 inputs input)
+                                                                "/bin"))
+                                               '("node-google-clasp"
+                                                 "google-cloud-sdk"
+                                                 "node-google-workspace-cli"
+                                                 "node-google-cloud-mcp"
+                                                 "curl"
+                                                 "jq"
+                                                 "python")) ":")))
+                  ;; A script, not a symlink: a symlink cannot set the
+                  ;; PATH (or, one day, a flag) -- the devin-bin and
+                  ;; autoclaw-bin precedent.
+                  (mkdir-p (string-append out "/bin"))
+                  (call-with-output-file wrapper
+                    (lambda (port)
+                      (format port "#!~a
+export PATH=~a${PATH:+:$PATH}
+exec ~a \"$@\"
+" bash path
+                              payload)))
+                  (chmod wrapper #o555))))
+            (add-after 'make-wrapper 'check-version
+              (lambda* (#:key outputs #:allow-other-keys)
+                ;; FATAL: the build dies unless the installed command
+                ;; answers the pinned version -- a wrong-binary output can
+                ;; never silently pass.  Measured behaviour of this exact
+                ;; pin: `agy --version' prints the bare version and exits 0.
+                (let* ((agy (string-append (assoc-ref outputs "out")
+                                           "/bin/agy"))
+                       (expected #$%google-antigravity-version)
+                       (port (open-pipe* OPEN_READ agy "--version"))
+                       (line (read-line port))
+                       (status (close-pipe port))
+                       (answer (if (string? line)
+                                   (string-trim-both line) "")))
+                  (unless (and (zero? status)
+                               (string=? answer expected))
+                    (error "agy --version does not answer the pinned version"
+                           (list 'exit
+                                 status
+                                 'stdout
+                                 line
+                                 'expected
+                                 expected)))
+                  (format #t "agy --version answered: ~a~%" line))))))))
+    ;; glibc for the store loader path patchelf installs in the binary;
+    ;; patchelf to install it.  The other inputs exist for the wrapper's
+    ;; PATH: the whole google-tools set plus curl, jq and python.
+    (native-inputs (list patchelf glibc))
+    (inputs (list bash-minimal
+                  node-google-clasp
+                  google-cloud-sdk
+                  node-google-workspace-cli
+                  node-google-cloud-mcp
+                  curl
+                  jq
+                  python))
+    (home-page "https://antigravity.google")
+    (synopsis "Google Antigravity CLI (prebuilt)")
+    (description
+     "Antigravity is Google's agentic development platform.  This package
+installs the @code{agy} command-line interface -- the same agent the
+Antigravity IDE runs, driving the Gemini models with planning, workflows and
+swarms -- from upstream's published prebuilt Linux x86_64 build.  The ELF
+interpreter is patched for the Guix store; the binary needs nothing beyond
+glibc.  The wrapper puts the channel's @code{clasp}, @code{gcloud},
+@code{gws} and @code{gcloud-mcp} plus @code{curl}, @code{jq} and
+@code{python} on @code{agy}'s PATH, so a single @code{guix shell
+google-antigravity} is a complete browserless audit-and-deployment
+toolkit.  Note the CLI is closed software under the Antigravity terms of
+service, and its background self-updater cannot write to the read-only
+store, so the packaged pin is what runs.")
+    (license (license:non-copyleft "https://antigravity.google/terms"
+              "Proprietary Google Antigravity terms of service — unfree."))))
 
 ;;; google-tools.scm ends here
