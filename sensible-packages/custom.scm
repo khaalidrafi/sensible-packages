@@ -83,7 +83,14 @@
       ;; eight tests of that module die with "Failed to start PTY child"
       ;; there while passing on a real system.  Skipping exactly that
       ;; module keeps the other 97 running in CI.
-      #:cargo-test-flags '("--" "--skip" "terminal::animation_tests")))
+      ;;
+      ;; Two laws learned from run 48792691174 ("Wrong type to apply:
+      ;; \"--\""): a list value inside (list ...)-style arguments must be
+      ;; a gexp (the #~'(...) pattern bun's #:install-plan uses) or the
+      ;; builder splices it as CODE and tries to apply the first string;
+      ;; and no leading "--" is needed -- cargo-build-system's check
+      ;; phase inserts one after our flags when none is present.
+      #:cargo-test-flags #~'("--skip" "terminal::animation_tests")))
     (synopsis "GPU-accelerated terminal emulator for Linux console (TTY)")
     (description
      "bcon is a GPU-accelerated terminal emulator that runs directly on the Linux console (TTY) without X11 or Wayland. It uses DRM/KMS and OpenGL ES for rendering, supports Sixel and Kitty graphics protocols, built-in split panes and tabs, and provides fcitx5 integration for Japanese input.")
