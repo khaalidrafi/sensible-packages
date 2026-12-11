@@ -6,6 +6,21 @@
 
 (channel-news
  (version 0)
+ (entry (commit "77bd9b0d549716aa205f32ee516eecce07a60a03")
+        (title (en "New package: opencode-browse-bin"))
+        (body (en "The new @code{sensible-packages opencode-browse} module
+ provides @code{opencode-browse-bin}, a repackage of Anomaly's Browse:
+ the @code{browse} CLI -- MCP server and relay for the @code{browse}
+ Chromium extension that lets an AI agent use your real browser, with
+ your logins, handing logins and 2FA prompts back to you, taking
+ screenshots and recording tabs (Firefox-family browsers via WebDriver
+ BiDi are beta).  The binary is a Rust baseline build, so it runs on
+ pre-Haswell CPUs; only its ELF interpreter is patched for the store.
+ @code{guix install opencode-browse-bin} provides the @code{browse}
+ command (plus the @code{opencode-browser} and
+ @code{opencode-browser-cli} aliases); run @code{browse install} once
+ to set up the browser extension and add the MCP server entry to your
+ agents' configs.")))
  (entry (commit "7c26726671f50aae990807f0ac0b664883ecf7d1")
         (title (en "New package: autoclaw-bin"))
         (body (en "The new @code{sensible-packages autoclaw} module provides
