@@ -3247,7 +3247,7 @@ and is not endorsed by Guix upstream.")
 ;;; have no assets and the registry ships no prebuilt platform package, so the
 ;;; tarball itself is the source.  node-build-system does not fit here: it
 ;;; installs a package's dependencies from *Guix* packages, while dsh's runtime
-;;; closure on linux-x64 is 513 npm tarballs.  So the closure is vendored from
+;;; closure on linux-x64 is 671 npm tarballs.  So the closure is vendored from
 ;;; (dsh-modules) -- one named build input per tarball -- and %dsh-manifest
 ;;; below tells the build where each one goes, which reproduces
 ;;; `npm install -g' without any network access at build time.
@@ -3289,7 +3289,7 @@ and is not endorsed by Guix upstream.")
 (define-public dsh
   (package
     (name "dsh")
-    (version "0.2.2-rc.1")
+    (version "0.2.2-rc.5")
     (source
      (origin
        (method url-fetch)
@@ -3297,7 +3297,7 @@ and is not endorsed by Guix upstream.")
              "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-" version
              ".tgz"))
        (sha256
-        (base32 "1mlwn5srprpxnvrhgav79pnbpb0fncipll2kp0ka6dq3xn59c8dd"))))
+        (base32 "0b55024jcqmkl48nyz082gyrjkm4wg86mv0fiqkwsilg8ly5mnk7"))))
     (build-system trivial-build-system)
     (inputs (list bash node procps))
     (native-inputs (append (list (list "tar" tar)
