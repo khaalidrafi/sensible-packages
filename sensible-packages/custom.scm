@@ -83,20 +83,18 @@
        ;; there while passing on a real system.  Skipping exactly that
        ;; module keeps the other 97 running in CI.
        ;;
-       ;; Three laws learned getting this one list through (runs 48792691174
-       ;; and 48810315263):
+       ;; Two laws learned getting this one list through (runs 48792691174
+       ;; and 48838352358):
        ;; 1. (list ...)-style arguments do NOT fit cargo-build-system: its
-       ;;    builder splices the VALUE into code position, so a bare list
-       ;;    is applied ("Wrong type to apply: \"--\"") and a #~'(...) gexp
-       ;;    is printed unreadably ("Unknown # object: #<").
-       ;; 2. The classic quasiquote style works because the '(...) QUOTE
-       ;;    FORM survives the splice and evaluates in the builder -- the
-       ;;    same shape every cargo package in guix.git uses.
-       ;; 3. No leading "--": the check phase inserts one after our flags
-       ;;    when none is present.
-       #:cargo-test-flags
-       '("--skip"
-         "terminal::animation_tests")))
+       ;; builder splices the VALUE into code position, so a bare list is
+       ;; applied ("Wrong type to apply") and a #~'(...) gexp prints
+       ;; unreadably ("Unknown # object").  The classic quasiquote style
+       ;; is required -- the '(...) QUOTE form survives the splice.
+       ;; 2. The "--" separator MUST LEAD the flags: cargo reads --skip
+       ;; only after it, and the check phase appends its --test-threads
+       ;; flags after ours either way -- the same shape every cargo
+       ;; package in guix.git uses.
+       #:cargo-test-flags '("--" "--skip" "terminal::animation_tests")))
     (synopsis "GPU-accelerated terminal emulator for Linux console (TTY)")
     (description
      "bcon is a GPU-accelerated terminal emulator that runs directly on the Linux console (TTY) without X11 or Wayland. It uses DRM/KMS and OpenGL ES for rendering, supports Sixel and Kitty graphics protocols, built-in split panes and tabs, and provides fcitx5 integration for Japanese input.")

@@ -92,9 +92,13 @@ for f in "${style_files[@]}"; do
   cp "$f" "$before"
   guix style -f "$f" >/dev/null 2>&1 || true
   if ! cmp -s "$before" "$f"; then
+    # Print WHAT the formatter would change before restoring: without
+    # this, a red gate here means a guessing game of what `guix style
+    # -f' wants (three blind rounds cost this channel one evening).
+    echo "$f is not guix-style; the diff guix style -f would apply:" >&2
+    diff -u "$before" "$f" >&2 || true
     cp "$before" "$f"
     rm -f "$before"
-    echo "$f is not guix-style; run 'guix style -f $f' and commit." >&2
     exit 1
   fi
   rm -f "$before"
