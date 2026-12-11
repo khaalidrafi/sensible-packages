@@ -70,9 +70,8 @@
        ;; Cargo.lock is unchanged 1.5.1 -> 1.7.1, so bcon-crates.scm
        ;; needs no regeneration.
        (method url-fetch)
-       (uri (string-append
-             "https://github.com/sanohiro/bcon/archive/v"
-             version ".tar.gz"))
+       (uri (string-append "https://github.com/sanohiro/bcon/archive/v"
+                           version ".tar.gz"))
        (sha256
         (base32 "1h96jgvj0zlvri1sxapdxczkr8q67hzai9fwq92rhl6dh5dbf78p"))))
     (build-system cargo-build-system)

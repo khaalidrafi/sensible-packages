@@ -69,8 +69,7 @@
     (uri (string-append
           "https://registry.npmjs.org/@opencode/browse-linux-x64/-/"
           "browse-linux-x64-" %opencode-browse-version ".tgz"))
-    (sha256
-     (base32 "11hraafqynmzvfznz08cjg2z4ndix99pqps0k9612a2lm1k456vz"))))
+    (sha256 (base32 "11hraafqynmzvfznz08cjg2z4ndix99pqps0k9612a2lm1k456vz"))))
 
 (define-public opencode-browse-bin
   (package
@@ -119,8 +118,7 @@
             (add-after 'patch-elf 'make-wrapper
               (lambda* (#:key inputs outputs #:allow-other-keys)
                 (let* ((out (assoc-ref outputs "out"))
-                       (bash (string-append (assoc-ref inputs
-                                                       "bash-minimal")
+                       (bash (string-append (assoc-ref inputs "bash-minimal")
                                             "/bin/bash"))
                        (payload (string-append out
                                                "/lib/opencode-browse/browse"))
@@ -135,8 +133,7 @@
                   (mkdir-p (string-append out "/bin"))
                   (call-with-output-file wrapper
                     (lambda (port)
-                      (format port "#!~a\nexec ~a \"$@\"\n" bash
-                              payload)))
+                      (format port "#!~a\nexec ~a \"$@\"\n" bash payload)))
                   (chmod wrapper #o555)
                   ;; Explicit aliases for upstream's own npm bin names
                   ;; (`opencode-browser' and `opencode-browser-cli' both
@@ -164,8 +161,7 @@
                        (line (read-line port))
                        (status (close-pipe port))
                        (answer (if (string? line)
-                                   (string-trim-both line)
-                                   "")))
+                                   (string-trim-both line) "")))
                   (unless (and (zero? status)
                                (string=? answer expected))
                     (error
