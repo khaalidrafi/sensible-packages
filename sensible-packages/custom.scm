@@ -58,16 +58,23 @@
 (define-public bcon
   (package
     (name "bcon")
-    (version "1.5.1")
+    (version "1.7.1")
     (source
      (origin
-       (method git-fetch)
-       (uri (git-reference
-             (url "https://github.com/sanohiro/bcon.git")
-             (commit (string-append "v" version))))
-       (file-name (git-file-name name version))
+       ;; Not git-fetch: a (sha256) there is a git-commit hash only
+       ;; `guix hash' can compute, and no guix lives in this sandbox.
+       ;; The archive-tarball pattern purple-discord and rdircd already
+       ;; use (url-fetch of .../archive/<tag-or-sha>.tar.gz) pins the
+       ;; same object with a plain sha256; the tag v1.7.1 is annotated
+       ;; and dereferences to commit 9d9a901e57c594b975cab618808ee6891da6c28f.
+       ;; Cargo.lock is unchanged 1.5.1 -> 1.7.1, so bcon-crates.scm
+       ;; needs no regeneration.
+       (method url-fetch)
+       (uri (string-append
+             "https://github.com/sanohiro/bcon/archive/v"
+             version ".tar.gz"))
        (sha256
-        (base32 "1hvswk4c3q0r6kpdpwf4vfran9zc4cwr3rk91gk1hqyyp6006k14"))))
+        (base32 "1h96jgvj0zlvri1sxapdxczkr8q67hzai9fwq92rhl6dh5dbf78p"))))
     (build-system cargo-build-system)
     (arguments
      (list
@@ -2292,7 +2299,7 @@ and the five CLI names start through wrappers around Node.js.")
 ;;; skipped since the plugin loads fine without them.
 ;;; ---------------------------------------------------------------------------
 (define %purple-discord-commit
-  "33f21e5af74c1489f6c6e2db0b84b30d15783596")
+  "b1e606e4c187f5aa9d89fd7d70254289a4f7e511")
 
 (define-public purple-discord
   (package
@@ -2300,7 +2307,7 @@ and the five CLI names start through wrappers around Node.js.")
     ;; Upstream declares DISCORD_PLUGIN_VERSION "1.0" in libdiscord.c at the
     ;; commit pinned below; the date suffix is that commit's date, since this
     ;; is a snapshot of a repository that tags nothing.
-    (version "1.0.2026.11.10") ;unstable-2026-11-10
+    (version "1.0.2026.12.04") ;unstable-2026-12-04
     (source
      (origin
        (method url-fetch)
@@ -2308,7 +2315,7 @@ and the five CLI names start through wrappers around Node.js.")
              "https://github.com/EionRobb/purple-discord/archive/"
              %purple-discord-commit ".tar.gz"))
        (sha256
-        (base32 "1iwx40wjgsy1sgc4wm5b62j4334faakfxcf8jly5d6dgfvz6wjj1"))))
+        (base32 "1r143vkx80hf15fnq5hn90s3spzhkcv37145h9byw2wbqipi91nx"))))
     (build-system gnu-build-system)
     (supported-systems '("x86_64-linux"))
     (arguments
@@ -2370,12 +2377,12 @@ from source against the store libpurple headers.")
 ;;; real script file and the data file must be installed adjacent.
 
 (define %rdircd-commit
-  "f4570c66e00aaeba18e593a264067bc523a929d1")
+  "281c93a5f862699dde68060f28979c3e438f0577")
 ;; Snapshot version of the commit above: YYYYMMDD of its author date, plus a
 ;; counter for the case where a day carries two bumps.  The previous value
 ;; read 20250913.0 for a commit dated 2026-09-13 -- the year was simply wrong.
 (define %rdircd-version
-  "20261110.0")
+  "20261209.0")
 
 (define-public rdircd
   (package
@@ -2388,7 +2395,7 @@ from source against the store libpurple headers.")
                            "reliable-discord-client-irc-daemon/archive/"
                            %rdircd-commit ".tar.gz"))
        (sha256
-        (base32 "0yzrll9b6znhv528p6v9y878g5d3n4qa83m4658ndm9g3l22dd0n"))))
+        (base32 "0wnlwv5b8gqzfwg2kyxp15zgl0acqjxpbvkn4lfhcawng4xmj0cx"))))
     (build-system copy-build-system)
     (supported-systems '("x86_64-linux"))
     (arguments
