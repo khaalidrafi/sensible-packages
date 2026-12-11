@@ -6,6 +6,23 @@
 
 (channel-news
  (version 0)
+ (entry (commit "d5fa4bb9b183b9b6029e2226b15f5bd9ee480af5")
+        (title (en "Channel-wide refresh to latest upstream releases"))
+        (body (en "Every vendor-binary package now tracks its newest upstream
+ stable release: @code{opencode2-bin} 2.5.1, @code{cline-bin} 3.0.76,
+ @code{copilot-cli-bin} 1.0.124, @code{devin-bin} 3000.17.16,
+ @code{mcode}/@code{mcode-bin} 0.8.8 (with @code{node-trycua-cua-driver}
+ 0.47.9), @code{casty-bin} 1.5.0 (with @code{node-ws} 8.23.2),
+ @code{codebuddy-code-bin} 2.191.0, @code{pi-acp-bin} 0.0.36,
+ @code{bun-bin} 1.4.5, @code{goose-cli-bin} 1.63.0,
+ @code{terminal-browser-bin} 0.19.0, @code{pi-coding-agent-bin} 1.9.1,
+ @code{oh-my-pi-bin} 19.4.11, @code{qoder-cli-bin} 1.1.110,
+ @code{qoder-desktop-bin} 0.6.8, @code{cloudflared} 2026.12.0,
+ @code{kilocode-bin} 7.8.40, @code{moli-bin} 1.1.31,
+ @code{lightpanda-bin} 1.0.7, @code{cursor-cli-bin} 2026.12.10-bbb5732,
+ @code{cua-driver-bin} 0.73.7, @code{zcode-bin} 4.2.0, @code{bcon} 1.7.1,
+ and the @code{purple-discord} and @code{rdircd} snapshots.  Reinstall
+ after @code{guix pull} to pick up the new versions.")))
  (entry (commit "77bd9b0d549716aa205f32ee516eecce07a60a03")
         (title (en "New package: opencode-browse-bin"))
         (body (en "The new @code{sensible-packages opencode-browse} module
