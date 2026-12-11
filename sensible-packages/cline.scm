@@ -53,7 +53,7 @@
 ;;; Bun binary in this channel does.
 
 (define %cline-bin-version
-  "3.0.74")
+  "3.0.76")
 
 (define %cline-bin-source
   (origin
@@ -61,7 +61,7 @@
     (uri (string-append
           "https://registry.npmjs.org/@cline/cli-linux-x64/-/cli-linux-x64-"
           %cline-bin-version ".tgz"))
-    (sha256 (base32 "1z0v4431sxi99qdldmfijj66av8i67mz53f3aq8lb2npm0w28l2j"))))
+    (sha256 (base32 "00f2l55sxgd2n8v7nx0hlb4j5ibmmy01rp9b53fh00i6mh90j6fmp"))))
 
 (define-public cline-bin
   (package

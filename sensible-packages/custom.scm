@@ -352,7 +352,7 @@ release binaries are used instead.")
 ;;; runs, so an interpreter rewrite is the only thing that makes it startable.
 ;;; ---------------------------------------------------------------------------
 (define %opencode2-version
-  "2.2.7")
+  "2.5.1")
 
 (define opencode2-avx2-source
   (origin
@@ -360,7 +360,7 @@ release binaries are used instead.")
     (uri (string-append
           "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-"
           %opencode2-version ".tgz"))
-    (sha256 (base32 "0ifxmgnrps1cf8iairvazzp69br3jywpr5rzcc9pkw4k9x33anfn"))))
+    (sha256 (base32 "027397w4h47hxnqhisadyad9fn5k2vck19h46kzb4c8l58kx468n"))))
 
 (define opencode2-baseline-source
   (origin
@@ -368,7 +368,7 @@ release binaries are used instead.")
     (uri (string-append
           "https://registry.npmjs.org/@opencode/cli-linux-x64-baseline/-/"
           "cli-linux-x64-baseline-" %opencode2-version ".tgz"))
-    (sha256 (base32 "1bmw4y5qzwwvhn3b8mpgbcxwwc5634dy24yfb4cwac2wbh62nl90"))))
+    (sha256 (base32 "0lxbw1w37s0692dpr0bbids2vmyi8cg0k5ips1bis351qw0rm2d8"))))
 
 (define-public opencode2-bin
   (package
@@ -681,14 +681,14 @@ its library path, so no FHS emulation is needed.")
               "Proprietary Cursor license — unfree, non-redistributable."))))
 
 (define %copilot-version
-  "1.0.109")
+  "1.0.124")
 
 (define copilot-loader-source
   (origin
     (method url-fetch)
     (uri (string-append "https://registry.npmjs.org/@github/copilot/-/"
                         "copilot-" %copilot-version ".tgz"))
-    (sha256 (base32 "0c5jsfjr62rxciz0nrpc17jllg8v4g9pvz7nnjj4rhmq350fjrcm"))))
+    (sha256 (base32 "02wd6y3lwnsxbx2l2lqvn7bmn5szz00wwxk2adh981dsn3dfs05l"))))
 
 (define copilot-platform-source
   (origin
@@ -696,7 +696,7 @@ its library path, so no FHS emulation is needed.")
     (uri (string-append
           "https://registry.npmjs.org/@github/copilot-linux-x64/-/"
           "copilot-linux-x64-" %copilot-version ".tgz"))
-    (sha256 (base32 "0219f16xb4zx6xkhzn4snx6cd5fza13i7iwf5vrh4ir45ghiralf"))))
+    (sha256 (base32 "13acf2csbji5n3gw868ghidgwc5c99kiraq6y5nly9cz1mp6fkr1"))))
 
 (define-public copilot-cli-bin
   (package
@@ -1181,14 +1181,14 @@ runtime or FHS emulation needed.  Config and sessions live under
 ;;; propagate pi-coding-agent-bin (which now also provides `pi').
 
 (define %pi-acp-version
-  "0.0.34")
+  "0.0.36")
 
 (define %pi-acp-source
   (origin
     (method url-fetch)
     (uri (string-append "https://registry.npmjs.org/pi-acp/-/pi-acp-"
                         %pi-acp-version ".tgz"))
-    (sha256 (base32 "0l16ixhg3r0765cxlh0p8y784r740qczmz6p7psbglmyf6ygcfsb"))))
+    (sha256 (base32 "1r8db1gpakhf2lniks4ijhr2rwq7l2j2yifgdrd95z7xf80jql78"))))
 
 ;; pi-acp ships a prebuilt dist/index.js, and tsup does not finish bundling it:
 ;; the file still carries bare ESM imports for @agentclientprotocol/sdk, zod
@@ -1309,19 +1309,20 @@ vendored into node_modules.")
 ;;; ws lists bufferutil/utf-8-validate as optional native addons; they are not in
 ;;; the Guix offline npm cache, so we strip optional/peer/dev deps.  ws needs no
 ;;; real hard deps (pure-JS fallback), so after patch-dependencies promotes peer
-;;; deps to `dependencies' we drop that field entirely.
+;;; deps to `dependencies' we drop that field entirely.  casty 1.5.0
+;;; declares ws ^8.23.1, so node-ws moves in lockstep with casty-bin.
 ;;; ---------------------------------------------------------------------------
 (define-public node-ws
   (package
     (name "node-ws")
-    (version "8.22.2")
+    (version "8.23.2")
     (source
      (origin
        (method url-fetch)
        (uri (string-append "https://registry.npmjs.org/ws/-/ws-" version
                            ".tgz"))
        (sha256
-        (base32 "1wjqsyhlyhm3rrsr0svx6ymwk7c3fs113a6dm9gi3kvrs3z4hwfy"))))
+        (base32 "125ba3xz6vm74zsfr99hcp42156g05yjfm3p1bx2rnyd8grfsh3i"))))
     (build-system node-build-system)
     (arguments
      (list
@@ -1437,7 +1438,7 @@ FHS emulation or bun runtime install needed.")
 (define-public casty-bin
   (package
     (name "casty-bin")
-    (version "1.3.3")
+    (version "1.5.0")
     (source
      (origin
        (method url-fetch)
@@ -1445,7 +1446,7 @@ FHS emulation or bun runtime install needed.")
              "https://registry.npmjs.org/@sanohiro/casty/-/casty-" version
              ".tgz"))
        (sha256
-        (base32 "0igc4mpqdfvmad8ypys9zh7zdp9x9hl4l4fsnv0hj94xfi11q0j0"))))
+        (base32 "00h14zv7icr1cwq2rnjlfa93y2m9c2rrsfn58myjmvbg9q96dhysr"))))
     (build-system node-build-system)
     (arguments
      (list
@@ -1826,8 +1827,11 @@ own SQLite build.")
 
 ;;; ---------------------------------------------------------------------------
 ;;; node-ubjs-core / node-ubjs-node / node-trycua-cua-driver -- the dependency
-;;; closure mcode 0.7.4 added over 0.6.8 (dependencies: @trycua/cua-driver
-;;; 0.34.1, which itself depends on @ubjs/node and @ubjs/core, both 0.31.0-3).
+;;; closure mcode declares (mcode 0.8.8 declares @trycua/cua-driver 0.47.9,
+;;; which itself depends on @ubjs/node and @ubjs/core, both 0.31.0-3; mcode's
+;;; other pins -- @ubjs/node 0.31.0-3, @vscode/ripgrep 1.18.0,
+;;; @mariozechner/clipboard 0.3.9, better-sqlite3 12.11.1 -- are unchanged
+;;; from 0.7.6).
 ;;; Without them mcode's `npm --offline install' dies with ENOTCACHED for
 ;;; @trycua%2fcua-driver: patch-dependencies rewrites only what the inputs
 ;;; cover, and each node package rewrites its own deps during its own build,
@@ -1897,14 +1901,14 @@ only the JavaScript runtime ships.")
 (define-public node-trycua-cua-driver
   (package
     (name "node-trycua-cua-driver")
-    (version "0.34.1")
+    (version "0.47.9")
     (source
      (origin
        (method url-fetch)
        (uri (string-append "https://registry.npmjs.org/@trycua/cua-driver"
                            "/-/cua-driver-" version ".tgz"))
        (sha256
-        (base32 "0fwa06cwq8wm7b5rj6q6vligsq5svig6g99r3vgmhdpbnmrpg1jz"))))
+        (base32 "0715sz453ay9a6gsvvswvmsghwaq6pmdw4rdm25sd7ns60bf0v9x"))))
     (build-system node-build-system)
     (arguments
      (list
@@ -1917,13 +1921,13 @@ only the JavaScript runtime ships.")
     (synopsis "Rust-backed Cua Driver SDK and embedded Node host")
     (description
      "Rust-backed Cua Driver SDK and embedded Node host: the JavaScript
-contract and FFI surface mcode 0.7.4 uses to talk to the Cua driver.  Its
+contract and FFI surface mcode 0.8.8 uses to talk to the Cua driver.  Its
 platform prebuilds are optionalDependencies, which npm silently skips
 offline.")
     (license license:expat)))
 
 (define %mcode-version
-  "0.7.6")
+  "0.8.8")
 
 ;;; The npm tarball IS the prebuilt artifact (bundled JS + wasm + native
 ;;; helpers); both `mcode' (node-build-system install) and `mcode-bin'
@@ -1933,7 +1937,7 @@ offline.")
     (method url-fetch)
     (uri (string-append "https://registry.npmjs.org/@minimax-ai/code"
                         "/-/code-" %mcode-version ".tgz"))
-    (sha256 (base32 "19cam7c2mlqyzpkjgds50apx420vfabh6xmzdw906j03kfv4p3wv"))))
+    (sha256 (base32 "1p8c5fkcwfy352sx1wfwkq6y2pard48sbsakandaqyijg7340l3g"))))
 
 (define-public mcode
   (package
@@ -2199,7 +2203,7 @@ node-esbuild-linux-x64 input.")
     (license license:expat)))
 
 (define %codebuddy-version
-  "2.182.0")
+  "2.191.0")
 
 (define-public codebuddy-code-bin
   (package
@@ -2212,7 +2216,7 @@ node-esbuild-linux-x64 input.")
              "https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-"
              %codebuddy-version ".tgz"))
        (sha256
-        (base32 "0x0c6hyybmb6x7h4mvramm73vdj90jjnyaawa7rmzgabk1alz3p2"))))
+        (base32 "0v4m7bxd5r2i52a9lkrd4b4xkjisjswfn20yhi68f13jra6hnkaz"))))
     ;; copy-build-system, like mcode-bin: the tree is already bundled JS, and
     ;; running npm over it would only add offline optionalDependencies and
     ;; install scripts that a sandbox cannot honour.

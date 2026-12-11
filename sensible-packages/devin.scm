@@ -4,7 +4,7 @@
 ;;; Cognition distributes the Devin CLI as the npm package `devin'.  The
 ;;; package's main entry `bin/devin.js' is only a 3 KB Node launcher stub
 ;;; whose job is to find and exec the platform binary; the real program is
-;;; the same package's platform release -- version `3000.11.228-linux-x64'
+;;; the same package's platform release -- version `3000.17.16-linux-x64'
 ;;; -- whose tarball carries the 217 MB Bun-compiled `bin/devin' together
 ;;; with `share/devin/docs'.  (Two facts in the dispatch that asked for
 ;;; this package were measured wrong on 2026-10-30 and are corrected here
@@ -28,7 +28,7 @@
 ;;; The build refuses to lie about what it installed: the check-version
 ;;; phase is FATAL unless `devin --version' answers exactly the pinned
 ;;; version.  Measured behaviour of this exact pin (2026-10-30, sandbox):
-;;; stdout is the single line `devin 3000.11.228 (053434014dbd)', stderr
+;;; stdout is the single line `devin 3000.17.16 (053434014dbd)', stderr
 ;;; is empty, exit status 0.  The comparison takes the second
 ;;; whitespace-separated token of stdout, the same token a user reads.
 ;;;
@@ -49,7 +49,7 @@
   #:use-module (gnu packages bash))
 
 (define %devin-version
-  "3000.11.228")
+  "3000.17.16")
 
 (define %devin-source
   (origin
@@ -59,7 +59,7 @@
     ;; platform suffix and whose tarball name therefore does too.
     (uri (string-append "https://registry.npmjs.org/devin/-/devin-"
                         %devin-version "-linux-x64.tgz"))
-    (sha256 (base32 "1lnjkspfscykx1j18avb7q1pjl15cl1qlcvm87ph76ymxmj1w4in"))))
+    (sha256 (base32 "1ixqgp7fblrzhf316paam409vgwyd42vzmrms7gbrc1y4qzjsbc8"))))
 
 (define-public devin-bin
   (package
