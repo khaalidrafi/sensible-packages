@@ -76,24 +76,26 @@
         (base32 "1h96jgvj0zlvri1sxapdxczkr8q67hzai9fwq92rhl6dh5dbf78p"))))
     (build-system cargo-build-system)
     (arguments
-     (list
-      #:install-source? #f
-      ;; terminal::animation_tests spawn PTY children, and the Guix build
-      ;; container has no controlling terminal or /dev/pts for them: the
-      ;; eight tests of that module die with "Failed to start PTY child"
-      ;; there while passing on a real system.  Skipping exactly that
-      ;; module keeps the other 97 running in CI.
-      ;;
-      ;; Two laws learned from run 48792691174 ("Wrong type to apply:
-      ;; \"--\""): a list value inside (list ...)-style arguments must be
-      ;; a gexp (the #~'(...) pattern bun's #:install-plan uses) or the
-      ;; builder splices it as CODE and tries to apply the first string;
-      ;; and no leading "--" is needed -- cargo-build-system's check
-      ;; phase inserts one after our flags when none is present.
-      ;; Style law: the keyword gets its own line before a compound
-      ;; value, exactly like every #:install-plan in this file.
-      #:cargo-test-flags
-      #~'("--skip" "terminal::animation_tests")))
+     `(#:install-source? #f
+       ;; terminal::animation_tests spawn PTY children, and the Guix build
+       ;; container has no controlling terminal or /dev/pts for them: the
+       ;; eight tests of that module die with "Failed to start PTY child"
+       ;; there while passing on a real system.  Skipping exactly that
+       ;; module keeps the other 97 running in CI.
+       ;;
+       ;; Three laws learned getting this one list through (runs 48792691174
+       ;; and 48810315263):
+       ;; 1. (list ...)-style arguments do NOT fit cargo-build-system: its
+       ;;    builder splices the VALUE into code position, so a bare list
+       ;;    is applied ("Wrong type to apply: \"--\"") and a #~'(...) gexp
+       ;;    is printed unreadably ("Unknown # object: #<").
+       ;; 2. The classic quasiquote style works because the '(...) QUOTE
+       ;;    FORM survives the splice and evaluates in the builder -- the
+       ;;    same shape every cargo package in guix.git uses.
+       ;; 3. No leading "--": the check phase inserts one after our flags
+       ;;    when none is present.
+       #:cargo-test-flags
+       '("--skip" "terminal::animation_tests")))
     (synopsis "GPU-accelerated terminal emulator for Linux console (TTY)")
     (description
      "bcon is a GPU-accelerated terminal emulator that runs directly on the Linux console (TTY) without X11 or Wayland. It uses DRM/KMS and OpenGL ES for rendering, supports Sixel and Kitty graphics protocols, built-in split panes and tabs, and provides fcitx5 integration for Japanese input.")
