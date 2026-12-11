@@ -86,17 +86,15 @@
        ;; Three laws learned getting this one list through (runs 48792691174
        ;; and 48810315263):
        ;; 1. (list ...)-style arguments do NOT fit cargo-build-system: its
-       ;;    builder splices the VALUE into code position, so a bare list
-       ;;    is applied ("Wrong type to apply: \"--\"") and a #~'(...) gexp
-       ;;    is printed unreadably ("Unknown # object: #<").
+       ;; builder splices the VALUE into code position, so a bare list
+       ;; is applied ("Wrong type to apply: \"--\"") and a #~'(...) gexp
+       ;; is printed unreadably ("Unknown # object: #<").
        ;; 2. The classic quasiquote style works because the '(...) QUOTE
-       ;;    FORM survives the splice and evaluates in the builder -- the
-       ;;    same shape every cargo package in guix.git uses.
+       ;; FORM survives the splice and evaluates in the builder -- the
+       ;; same shape every cargo package in guix.git uses.
        ;; 3. No leading "--": the check phase inserts one after our flags
-       ;;    when none is present.
-       #:cargo-test-flags
-       '("--skip"
-         "terminal::animation_tests")))
+       ;; when none is present.
+       #:cargo-test-flags '("--skip" "terminal::animation_tests")))
     (synopsis "GPU-accelerated terminal emulator for Linux console (TTY)")
     (description
      "bcon is a GPU-accelerated terminal emulator that runs directly on the Linux console (TTY) without X11 or Wayland. It uses DRM/KMS and OpenGL ES for rendering, supports Sixel and Kitty graphics protocols, built-in split panes and tabs, and provides fcitx5 integration for Japanese input.")
