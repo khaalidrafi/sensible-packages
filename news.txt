@@ -6,6 +6,14 @@
 
 (channel-news
  (version 0)
+ (entry (commit "37efa87c4da6a066f587a51a7739576928f56ed9")
+        (title (en "dsh refreshed to 0.2.2-rc.5"))
+        (body (en "The @code{dsh} package now tracks 0.2.2-rc.5 of
+ DeepSeek AI's agent harness instead of 0.2.2-rc.1.  The vendored npm
+ tree grew with it -- 671 registry tarballs on linux-x64, up from the
+ 513 of the original packaging -- so the whole closure downloads and
+ verifies without network access at build time.  Reinstall with
+ @code{guix install dsh} after @code{guix pull}.")))
  (entry (commit "d5fa4bb9b183b9b6029e2226b15f5bd9ee480af5")
         (title (en "Channel-wide refresh to latest upstream releases"))
         (body (en "Every vendor-binary package now tracks its newest upstream
