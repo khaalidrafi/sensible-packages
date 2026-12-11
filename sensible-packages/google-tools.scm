@@ -9,7 +9,7 @@
 ;;;                            ELF; the tarball carries no license file --
 ;;;                            the Antigravity terms of service govern it)
 ;;;
-;;;   node-google-clasp        `clasp' (@google/clasp), the Apps Script CLI:
+;;;   google-clasp             `clasp' (@google/clasp), the Apps Script CLI:
 ;;;                            a real Node package whose runtime closure is
 ;;;                            297 registry tarballs, vendored from
 ;;;                            (sensible-packages clasp-modules) the dsh way
@@ -18,7 +18,7 @@
 ;;;                            rapid-channel tarball, its shell launchers
 ;;;                            exec'd through Guix's Python
 ;;;
-;;;   node-google-workspace-cli
+;;;   google-workspace-cli
 ;;;                            `gws' (@googleworkspace/cli): Google
 ;;;                            Workspace's dynamic CLI, whose npm package is
 ;;;                            a Node dispatcher for a Rust binary -- the
@@ -26,7 +26,7 @@
 ;;;                            installed directly, the opencode-browse
 ;;;                            choice for the same upstream shape
 ;;;
-;;;   node-google-cloud-mcp    `gcloud-mcp' (@google-cloud/gcloud-mcp),
+;;;   google-cloud-mcp         `gcloud-mcp' (@google-cloud/gcloud-mcp),
 ;;;                            Google Cloud's official MCP server: an
 ;;;                            esbuild bundle whose only externals are ajv
 ;;;                            and ajv-formats, hand-vendored (six tarballs)
@@ -130,9 +130,9 @@
                                                                (cadr entry)))
                                          %clasp-node-bin-links)))))
 
-(define-public node-google-clasp
+(define-public google-clasp
   (package
-    (name "node-google-clasp")
+    (name "google-clasp")
     (version %clasp-version)
     (source
      %clasp-source)
@@ -220,7 +220,7 @@
             (for-each (lambda (file)
                         (install-file (string-append lib "/" file)
                                       (string-append out
-                                       "/share/doc/node-google-clasp")))
+                                       "/share/doc/google-clasp")))
                       (list "LICENSE" "README.md"))
             ;; FATAL: the build dies unless the assembled tree answers
             ;; the pinned version -- a stale or broken node_modules can
@@ -250,7 +250,7 @@
 development: it creates, clones, pushes and pulls Apps Script projects,
 manages deployments and versions, and runs Apps Script APIs from the
 terminal, authenticating with the same OAuth flow @code{gcloud} uses.  This
-package builds it from the @code{@google/clasp} npm release on Guix's
+package builds it from the @code{@@google/clasp} npm release on Guix's
 Node: the 297-tarball runtime closure is vendored and assembled offline,
 reproducing @code{npm install -g} without any network access at build time.
 Authentication needs a Google account; @code{clasp login} writes its
@@ -313,9 +313,12 @@ credentials under @file{~/.clasprc.json}.")
       ;; The tarball's single top-level directory is kept under one
       ;; lib/google-cloud-sdk root because every launcher resolves its
       ;; installation root (CLOUDSDK_ROOT_DIR) by walking up from $0 to
-      ;; the enclosing bin/ directory.
+      ;; the enclosing bin/ directory.  The plan starts at "." because
+      ;; copy-build-system's default unpack is gnu-build-system's: it
+      ;; extracts the archive and then chdirs into the first
+      ;; subdirectory, the google-cloud-sdk/ prefix itself.
       #:install-plan
-      #~'(("google-cloud-sdk" "lib/google-cloud-sdk"))
+      #~'(("." "lib/google-cloud-sdk"))
       #:phases
       #~(begin
           (use-modules (srfi srfi-13)
@@ -452,9 +455,9 @@ service-account key for the browserless path).")
           %gws-version "/google-workspace-cli-x86_64-unknown-linux-gnu.tar.gz"))
     (sha256 (base32 "07swihm7jsv4yhbvpk7bnqagqh028jyfr9v30354ra7isbdyqy6y"))))
 
-(define-public node-google-workspace-cli
+(define-public google-workspace-cli
   (package
-    (name "node-google-workspace-cli")
+    (name "google-workspace-cli")
     (version %gws-version)
     (source
      %gws-source)
@@ -554,7 +557,7 @@ Workspace products, authenticating with a Google account (@code{gws auth
 login}).  It also runs an MCP server itself: @code{gws mcp -s
 drive,sheets,gmail,script} exposes those products to an MCP client with no
 Node runtime involved.  This package installs the upstream-published
-prebuilt Linux x86_64 binary from the @code{@googleworkspace/cli} GitHub
+prebuilt Linux x86_64 binary from the @code{@@googleworkspace/cli} GitHub
 release (the npm package is a Node dispatcher that only downloads and
 execs this binary); its ELF interpreter and rpath are patched for the
 Guix store.")
@@ -631,9 +634,9 @@ Guix store.")
                   (%gcloud-mcp-origin name version digest)))))
        %gcloud-mcp-node-deps))
 
-(define-public node-google-cloud-mcp
+(define-public google-cloud-mcp
   (package
-    (name "node-google-cloud-mcp")
+    (name "google-cloud-mcp")
     (version %gcloud-mcp-version)
     (source
      %gcloud-mcp-source)
@@ -646,9 +649,12 @@ Guix store.")
       ;; The npm tarball's package/ prefix lands at lib/node_modules/
       ;; @google-cloud/gcloud-mcp; the vendored externals unpack next to it
       ;; as node_modules siblings, which is where the bundle's require()
-      ;; calls resolve them.
+      ;; calls resolve them.  The plan starts at "." because
+      ;; copy-build-system's default unpack is gnu-build-system's: it
+      ;; extracts the archive and then chdirs into the first
+      ;; subdirectory, the package/ prefix itself.
       #:install-plan
-      #~'(("package" "lib/node_modules/@google-cloud/gcloud-mcp"))
+      #~'(("." "lib/node_modules/@google-cloud/gcloud-mcp"))
       #:phases
       #~(begin
           (use-modules (srfi srfi-1)
@@ -740,7 +746,7 @@ Guix store.")
 an agent can audit projects, deployments, services and IAM, and drive
 @code{gcloud} itself, through the Model Context Protocol instead of
 screenshots or a browser.  This package assembles the
-@code{@google-cloud/gcloud-mcp} npm release -- an esbuild bundle that
+@code{@@google-cloud/gcloud-mcp} npm release -- an esbuild bundle that
 already embeds the MCP SDK, yargs and zod -- with the six registry
 tarballs its
 bundle still requires at runtime (ajv, ajv-formats and their dependencies),
@@ -846,10 +852,10 @@ MCP client at the command directly; authentication reuses @code{gcloud}'s
                                                  (string-append (assoc-ref
                                                                  inputs input)
                                                                 "/bin"))
-                                               '("node-google-clasp"
+                                               '("google-clasp"
                                                  "google-cloud-sdk"
-                                                 "node-google-workspace-cli"
-                                                 "node-google-cloud-mcp"
+                                                 "google-workspace-cli"
+                                                 "google-cloud-mcp"
                                                  "curl"
                                                  "jq"
                                                  "python")) ":")))
@@ -894,10 +900,10 @@ exec ~a \"$@\"
     ;; PATH: the whole google-tools set plus curl, jq and python.
     (native-inputs (list patchelf glibc))
     (inputs (list bash-minimal
-                  node-google-clasp
+                  google-clasp
                   google-cloud-sdk
-                  node-google-workspace-cli
-                  node-google-cloud-mcp
+                  google-workspace-cli
+                  google-cloud-mcp
                   curl
                   jq
                   python))

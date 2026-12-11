@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for node-google-workspace-cli: the package is a Rust vendor
+# Smoke test for google-workspace-cli: the package is a Rust vendor
 # ELF (the tarball Google's npm dispatcher downloads) plus patchelf and a
 # wrapper.  The ways it breaks are (1) the interpreter or the libgcc_s
 # rpath is wrong, so the binary fails to load on a non-FHS system, and
@@ -37,9 +37,14 @@ case "$interp" in
   /gnu/store/*/ld-linux-x86-64.so.2) ;;
   *) echo "interpreter not patched to the store loader: $interp" >&2; exit 1 ;;
 esac
+# The rpath names gcc's lib output directory: /gnu/store/<hash>-gcc-<ver>-lib/lib.
+# gcc is part of the store basename, not a path segment, so the glob cannot
+# ask for a "/gcc" segment -- it must glob the basename (run 48753564362's
+# smoke failure: the correct rpath answered "does not name the store gcc
+# lib" because the old pattern required one).
 rpath="$(readelf -d "$payload" 2>/dev/null | sed -n 's/.*\(RUNPATH\|RPATH\).*\[\(.*\)\]/\2/p')"
 case "$rpath" in
-  /gnu/store/*/gcc*lib*) ;;
+  /gnu/store/*gcc*lib*/lib*) ;;
   *) echo "rpath does not name the store gcc lib: $rpath" >&2; exit 1 ;;
 esac
 
@@ -51,4 +56,4 @@ case "$version" in
   *) echo "unexpected --version line: $version" >&2; exit 1 ;;
 esac
 
-echo "node-google-workspace-cli smoke test passed ($version)"
+echo "google-workspace-cli smoke test passed ($version)"

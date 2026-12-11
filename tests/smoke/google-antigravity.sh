@@ -26,8 +26,8 @@ payload="$out/lib/google-antigravity/antigravity"
 # audit time, far away from the package), and the exec line.
 head -1 "$wrapper" | grep -q '^#!/gnu/store/' ||
   { echo "$wrapper has no store shebang: $(head -1 "$wrapper")" >&2; exit 1; }
-for tool in node-google-clasp google-cloud-sdk \
-            node-google-workspace-cli node-google-cloud-mcp curl jq python; do
+for tool in google-clasp google-cloud-sdk \
+            google-workspace-cli google-cloud-mcp curl jq python; do
   grep -q "$tool" "$wrapper" ||
     { echo "$wrapper does not reference $tool" >&2; exit 1; }
 done

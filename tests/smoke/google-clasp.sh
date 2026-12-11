@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for node-google-clasp: the package is the upstream npm CLI (a
+# Smoke test for google-clasp: the package is the upstream npm CLI (a
 # plain JavaScript program, so the "binary" is the store node reading a
 # launcher script) plus a 297-tarball vendored node_modules closure that the
 # build wrote itself, since `npm install' cannot run in the Guix sandbox.
@@ -55,4 +55,4 @@ case "$version" in
   *) echo "clasp printed no version: $version" >&2; exit 1 ;;
 esac
 
-echo "node-google-clasp smoke test passed ($version)"
+echo "google-clasp smoke test passed ($version)"

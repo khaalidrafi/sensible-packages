@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for node-google-cloud-mcp: the package is the upstream npm
+# Smoke test for google-cloud-mcp: the package is the upstream npm
 # bundle (an esbuild file that already embeds the MCP SDK, yargs and zod)
 # plus the six registry tarballs the bundle still requires at runtime and
 # a wrapper whose job is the PATH it exports -- the server execs `gcloud'
@@ -53,4 +53,4 @@ case "$version" in
   *) echo "gcloud-mcp printed no version: $version" >&2; exit 1 ;;
 esac
 
-echo "node-google-cloud-mcp smoke test passed ($version)"
+echo "google-cloud-mcp smoke test passed ($version)"

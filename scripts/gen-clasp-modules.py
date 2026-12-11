@@ -94,7 +94,7 @@ FOOTER = '''
   (list
 @BODY@))
 
-;; What the node-google-clasp package hands to its build: one download
+;; What the google-clasp package hands to its build: one download
 ;; derivation per tarball, named after the path it belongs at, and the
 ;; name/path pairs that tell the build where to unpack each one.
 (define %clasp-node-inputs
