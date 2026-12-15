@@ -37,7 +37,7 @@ done
 # list cannot be made a module (`guix pull -C' loads it with load* and
 # #isolated? #t, where define-module is unbound), and forcing one in would
 # mean the file stops being loadable as a channels file -- see the header of
-# tests/channels-lock.scm.  It is out of the load path only because .guix-
+# tests/channels-lock.chan.  It is out of the load path only because .guix-
 # channel declares no (directory ...); anything else there is still compiled.
 # Any new exemption must come with the reason it cannot be a module.
 echo "==> channel: every .scm file is a module"
@@ -114,7 +114,7 @@ done
 # needs the repository root on the load path.  The cost is one harmless line
 # per invocation: with the root on the path, Guile also maps any `(...)'
 # module name onto tests/*.scm, so the bare `(list (channel ...))' in
-# tests/channels-lock.scm gets read as the module `(list ...)' and Guix prints
+# tests/channels-lock.chan gets read as the module `(list ...)' and Guix prints
 # "error: channel: unbound variable" before doing any work.  It is only noise
 # -- the exit status is unaffected, and the dry run still resolves every
 # derivation (verified by removing the file: the line disappears, the result

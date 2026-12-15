@@ -569,7 +569,7 @@ the CI signing key and do not belong on a laptop:
 
 ** Pinning the channel set for other machines
 
-=tests/channels-lock.scm= pins the exact commits this channel is built and
+=tests/channels-lock.chan= pins the exact commits this channel is built and
 tested against, in the form =guix pull -C FILE= expects --- which is *not* the
 form a user's =~/.config/guix/channels.scm= needs (that one names a branch and
 carries the introductions =guix pull -C= takes from the channel's own

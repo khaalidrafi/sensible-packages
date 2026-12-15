@@ -32,7 +32,7 @@ grep -qF "$bundle" "$out/bin/zcode" ||
 # be "No such file or directory", i.e. a false alarm about our own layout.
 #
 # node, not node-lts: node-lts is not in the channels this CI pins
-# (tests/channels-lock.scm holds brix-os/brix and nonguix only), so
+# (tests/channels-lock.chan holds brix-os/brix and nonguix only), so
 # `guix build node-lts' answers "unknown package" and the smoke test fails
 # before it checks anything.  CI run 37562860871.  This is also the same node
 # the zcode build itself links its bundle against, so testing with it is more

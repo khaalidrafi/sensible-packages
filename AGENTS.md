@@ -131,7 +131,7 @@ whose saved `--substitute-urls` broke.
   substitutes → mirror deploy → fresh-machine install gate. Push builds are
   DISABLED (Owner order 2026-10-28 #hq: the all-packages build on every push
   is too expensive) — it runs on `workflow_dispatch` or `pull_request` only.
-  Guix and nonguix are pinned by tests/channels-lock.scm
+  Guix and nonguix are pinned by tests/channels-lock.chan
   (`guix pull --fallback --allow-downgrades -C`); ./tests/update-channels-lock.sh
   re-pins (introduction strings are trust anchors and never move).
 - `upstream.yml`: nightly zcode version-drift reminder (fails when packaged

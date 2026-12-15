@@ -385,7 +385,7 @@ edit the notice itself>
     place.  Fixed e8adfe4: chmod #o644 for the rewrite, #o555 restored
     after (+6/-1, paren balance re-checked).
     Re-confirmed harmless: `error: channel: unbound variable' appears
-    in every run and is documented as the channels-lock.scm load-path
+    in every run and is documented as the channels-lock.chan load-path
     line (tests/build-all.sh:50-51) -- not a failure cause.
     Pushes: 55aecd7..65f7710 and 028813a..e8adfe4, both fast-forward;
     no merge, no force.  build.yml re-dispatched on both branches,

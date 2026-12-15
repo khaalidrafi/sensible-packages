@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 # `-L .', not `-L sensible-packages': the modules are named `(sensible-packages ...)'.
 # See the note on the derivations step in tests/check-static.sh for what the
 # root on the load path costs (one harmless "error: channel: unbound variable"
-# line, because tests/channels-lock.scm is a bare channel list, not a module).
+# line, because tests/channels-lock.chan is a bare channel list, not a module).
 #
 # The package list is passed explicitly.  `guix lint' with no arguments lints
 # EVERY package on the load path, and `-L .' puts the whole pinned GNU set

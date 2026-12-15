@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rewrite the (commit ...) fields in tests/channels-lock.scm from upstream tips.
+"""Rewrite the (commit ...) fields in tests/channels-lock.chan from upstream tips.
 
 Prints the diff-worthy result on stdout; the caller (the shell wrapper) or a
 human decides what to do with it.  Used by tests/update-channels-lock.sh, which

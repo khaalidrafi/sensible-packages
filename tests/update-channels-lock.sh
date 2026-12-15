@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rewrite the (commit ...) fields in channels-lock.scm from the current
+# Rewrite the (commit ...) fields in channels-lock.chan from the current
 # upstream tips, then show the diff so a Guix bump's blast radius is reviewable.
 #
 # Introduction strings are deliberately NOT touched: they are trust anchors,
@@ -19,7 +19,7 @@
 # comment, and getting that wrong edits the wrong line silently.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-lock=tests/channels-lock.scm
+lock=tests/channels-lock.chan
 
 case "${1:-}" in
   "" )        guix_commit=$(git ls-remote https://git.guix.gnu.org/guix.git HEAD | cut -f1) ;;

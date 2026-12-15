@@ -68,9 +68,9 @@ jobs:
       # so a Guix CDN outage can no longer block a build of this channel.
       #
       # Correctness: brix's `testing' release is built from commit b07db32753,
-      # which is exactly what tests/channels-lock.scm pins.  So the daemon being
+      # which is exactly what tests/channels-lock.chan pins.  So the daemon being
       # installed is the one this channel is written against, instead of a stock
-      # Guix nightly that `guix pull -C channels-lock.scm' immediately discards.
+      # Guix nightly that `guix pull -C channels-lock.chan' immediately discards.
       #
       # It also authorises the nonguix substitutes, which this channel needs
       # because nonguix is a declared dependency in .guix-channel.
@@ -90,7 +90,7 @@ jobs:
           # of guix master and nonguix master, and both move daily: a build
           # green this morning can be red this afternoon with no change to
           # this repository, and the log then blames a package definition
-          # nobody touched.  channels-lock.scm pins both to exact commits, so
+          # nobody touched.  channels-lock.chan pins both to exact commits, so
           # a red build is reproducible and an upstream regression stays red
           # until the pin is deliberately moved.  Bump it with
           # tests/update-channels-lock.sh.
@@ -121,9 +121,9 @@ jobs:
       # exactly the check we are overriding on purpose here: without it, any
       # pin that is not newer than the tarball fails the step, which is the
       # opposite of what a lock file is for.
-      - name: Pin channels to tests/channels-lock.scm
+      - name: Pin channels to tests/channels-lock.chan
         run: |
-          guix pull --fallback --allow-downgrades -C tests/channels-lock.scm
+          guix pull --fallback --allow-downgrades -C tests/channels-lock.chan
           guix describe
 
       - name: Static checks (style, derivation validity)
@@ -233,9 +233,9 @@ jobs:
                  "2A39 3FFF 68F4 EF7A 3D29 12AF 6F51 20A0 22FB B2D5"))))
              %default-channels)
 
-      - name: Pin channels to tests/channels-lock.scm
+      - name: Pin channels to tests/channels-lock.chan
         run: |
-          guix pull --fallback --allow-downgrades -C tests/channels-lock.scm
+          guix pull --fallback --allow-downgrades -C tests/channels-lock.chan
           guix describe
 
       - name: Test substitute install from the mirror

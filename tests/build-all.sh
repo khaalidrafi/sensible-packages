@@ -48,7 +48,7 @@ for name in $names; do
   # `-L .', not `-L sensible-packages': the modules are named `(sensible-packages ...)'.
   # See the note on the derivations step in tests/check-static.sh for what the
   # root on the load path costs (one harmless "error: channel: unbound
-  # variable" line, because tests/channels-lock.scm is a bare channel list).
+  # variable" line, because tests/channels-lock.chan is a bare channel list).
   if ! outs="$(guix build -L . "$name")"; then
     failed+=("$name (build)")
     continue
